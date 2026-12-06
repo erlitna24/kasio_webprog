@@ -1,77 +1,37 @@
 @extends('layouts.app')
 
+@section('bare', true)
+@section('title', __('Daftar'))
+
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Register') }}</div>
+<div class="kas-auth">
+    <form method="POST" action="{{ route('register') }}" class="kas-auth__card" novalidate>
+        @csrf
+        @include('layouts.auth-brand')
+        <h1 class="kas-auth__title">{{ __('Daftar') }}</h1>
+        <p class="kas-auth__lead">{{ __('Buat akun untuk mulai mencatat kas usahamu.') }}</p>
 
-                <div class="card-body">
-                    <form method="POST" action="{{ route('register') }}">
-                        @csrf
+        <x-field for="name" :label="__('Nama')" :error="$errors->first('name')" required>
+            <input id="name" type="text" name="name" value="{{ old('name') }}" class="kas-input" required maxlength="100" autocomplete="name" autofocus>
+        </x-field>
 
-                        <div class="row mb-3">
-                            <label for="name" class="col-md-4 col-form-label text-md-end">{{ __('Name') }}</label>
+        <x-field for="email" :label="__('Email')" :error="$errors->first('email')" required>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" class="kas-input" required autocomplete="email">
+        </x-field>
 
-                            <div class="col-md-6">
-                                <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" autofocus>
+        <x-field for="password" :label="__('Kata sandi')" :error="$errors->first('password')" :help="__('Minimal 8 karakter.')" required>
+            <input id="password" type="password" name="password" class="kas-input" required minlength="8" autocomplete="new-password">
+        </x-field>
 
-                                @error('name')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
+        <x-field for="password-confirm" :label="__('Ulangi kata sandi')" required>
+            <input id="password-confirm" type="password" name="password_confirmation" class="kas-input" required autocomplete="new-password">
+        </x-field>
 
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
+        <button type="submit" class="kas-btn kas-btn--primary kas-btn--block" data-kas-busy="{{ __('Memproses…') }}">{{ __('Daftar') }}</button>
 
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email">
-
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="new-password">
-
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password-confirm" class="col-md-4 col-form-label text-md-end">{{ __('Confirm Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password">
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Register') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+        <p class="text-center kas-muted mb-0" style="font-size:13px">
+            {{ __('Sudah punya akun?') }} <a href="{{ route('login') }}" class="text-decoration-underline" style="color:var(--kas-text)">{{ __('Masuk') }}</a>
+        </p>
+    </form>
 </div>
 @endsection
