@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'business.ready' => \App\Http\Middleware\EnsureBusinessProfile::class,
         ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\DemoToday::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

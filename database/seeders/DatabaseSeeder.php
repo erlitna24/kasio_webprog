@@ -9,7 +9,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(CategorySeeder::class);
-
-        // Orang 2 menambahkan DemoDataSeeder (dokumen bagian 13) di sini.
+        $this->call(DemoDataSeeder::class); // akun demo: demo@kasumkm.test / password
     }
 }
