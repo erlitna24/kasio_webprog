@@ -235,3 +235,140 @@ select.kas-input { cursor: pointer; }
 .kas-toast--error { background: var(--kas-red); }
 .kas-toast a { color: #fff; text-decoration: underline; }
 .kas-toast__close { margin-left: 6px; background: transparent; border: 0; color: #fff; opacity: .8; padding: 0; display: flex; }
+
+/* =====================================================================
+   Beranda (Figma: Desktop — Beranda 1:657, HP — Beranda 1:265, 01-Beranda/AturBatas)
+   Semua class berawalan kas-home- supaya tidak bentrok dengan gaya halaman lain.
+   ===================================================================== */
+.kas-tag { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+.kas-tag--safe { background: #1e7a45; color: #fff; }
+.kas-tag--warning { background: #eaae05; color: #0e0e0e; }
+.kas-tag--danger { background: #fc7067; color: #fff; }
+.kas-tag--neutral { background: var(--kas-soft); color: var(--kas-muted); }
+
+.kas-home-page { display: flex; flex-direction: column; gap: 28px; }
+.kas-home-head { display: flex; align-items: center; gap: 12px; }
+.kas-home-head__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kas-home-greeting { font-size: 22px; line-height: 1.4; font-weight: 400; margin: 0; }
+.kas-home-updated { font-size: 14px; color: var(--kas-muted); margin: 0; }
+
+.kas-home-row { display: flex; gap: 24px; align-items: stretch; }
+.kas-home-row > .kas-home-grow { flex: 1 1 auto; min-width: 0; }
+
+/* Kartu saldo */
+.kas-home-hero { position: relative; overflow: hidden; background: #0e5f6e; color: #fff; border-radius: 12px; padding: 28px;
+    display: flex; flex-direction: column; gap: 8px; }
+.kas-home-hero__dots { position: absolute; right: 6px; top: 10px; width: 260px; height: 117px; pointer-events: none; }
+.kas-home-hero__top { position: relative; display: flex; align-items: center; gap: 4px; }
+.kas-home-hero__label { font-size: 15px; flex: 1 1 auto; }
+.kas-home-hero__hello { position: relative; font-size: 17px; }
+.kas-home-month { position: relative; display: inline-flex; align-items: center; background: rgba(255, 255, 255, .14); border-radius: 8px; color: #fff; }
+.kas-home-month select { appearance: none; -webkit-appearance: none; border: 0; outline: 0; background: transparent; color: #fff;
+    font: 400 13px/1.4 var(--bs-body-font-family); padding: 6px 28px 6px 10px; cursor: pointer; }
+.kas-home-month select option { color: #0e0e0e; }
+.kas-home-month .kas-icon { position: absolute; right: 8px; pointer-events: none; }
+.kas-home-month:focus-within { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: 1px; }
+.kas-home-hero__amount { position: relative; font-size: 56px; line-height: 1.15; letter-spacing: -1.12px; font-weight: 400; margin: 0; overflow-wrap: anywhere; }
+.kas-home-hero__flows { position: relative; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; }
+.kas-home-hero__flows span { display: inline-flex; align-items: center; gap: 4px; }
+.kas-home-hero__in { color: #a7f3d0; }
+.kas-home-hero__out { color: #ffc2b8; }
+.kas-home-hero__note { position: relative; font-size: 13px; color: rgba(255, 255, 255, .75); }
+
+/* Kartu status kecukupan */
+.kas-home-status { flex: 0 0 420px; width: 420px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+.kas-home-status__head { display: flex; align-items: center; gap: 8px; }
+.kas-home-status__head .kas-spacer { flex: 1 1 auto; }
+.kas-home-chip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 8px; border: 0;
+    background: var(--kas-soft); color: var(--kas-text); font: 500 13px/1.4 var(--bs-body-font-family); white-space: nowrap; }
+.kas-home-chip-btn:hover { background: #e4e4e1; }
+.kas-home-status__title { font-size: 20px; line-height: 1.4; margin: 0; font-weight: 400; }
+.kas-home-zone { position: relative; display: flex; gap: 4px; height: 16px; align-items: center; }
+.kas-home-zone span { flex: 1 1 0; height: 4px; border-radius: 2px; }
+.kas-home-zone span:nth-child(1) { background: #e4c9c4; }
+.kas-home-zone span:nth-child(2) { background: #e8d9ae; }
+.kas-home-zone span:nth-child(3) { background: #c7dccd; }
+.kas-home-zone i { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #0e0e0e; box-shadow: 0 0 0 2px #fff; }
+.kas-home-zone-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--kas-muted); }
+.kas-home-note { font-size: 13px; color: var(--kas-muted); margin: 0; }
+.kas-home-wait { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 8px 0; }
+.kas-home-wait__icon { width: 50px; height: 50px; border-radius: 12px; background: #e6f0f2; color: #0e5f6e; display: flex; align-items: center; justify-content: center; }
+.kas-home-wait__title { font-size: 17px; margin: 0; font-weight: 400; }
+
+/* Tagihan belum lunas */
+.kas-home-bills { display: flex; align-items: center; gap: 24px; padding: 18px 24px; color: inherit; text-decoration: none; }
+.kas-home-bills:hover .kas-home-bills__link { text-decoration: underline; }
+.kas-home-bills__icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; background: var(--kas-soft); display: flex; align-items: center; justify-content: center; }
+.kas-home-bills__item { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.kas-home-bills__label { font-size: 13px; color: var(--kas-muted); }
+.kas-home-bills__value { font-size: 20px; line-height: 1.4; }
+.kas-home-bills__divider { width: 1px; height: 40px; background: var(--kas-border); }
+.kas-home-bills__link { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.kas-home-bills__overdue-line { display: none; font-size: 13px; color: var(--kas-red); }
+
+/* Judul bagian */
+.kas-home-section-head { display: flex; align-items: center; gap: 8px; }
+.kas-home-section-title { flex: 1 1 auto; font-size: 17px; line-height: 1.4; font-weight: 400; margin: 0; }
+.kas-home-section-link { font-size: 13px; color: var(--kas-muted); text-decoration: none; white-space: nowrap; }
+.kas-home-section-link:hover { color: var(--kas-text); text-decoration: underline; }
+
+/* Kartu kategori dengan cincin */
+.kas-home-rings { display: flex; gap: 16px; }
+.kas-home-ring-card { flex: 1 1 0; min-width: 0; background: #fff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px;
+    filter: drop-shadow(0 4px 7px rgba(0, 0, 0, .05)) drop-shadow(0 1px 1px rgba(0, 0, 0, .04)); }
+.kas-home-ring { position: relative; width: 48px; height: 48px; margin-bottom: 8px; }
+.kas-home-ring svg.kas-home-ring__svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.kas-home-ring .kas-icon { position: absolute; left: 14px; top: 14px; }
+.kas-home-ring-card__name { font-size: 14px; }
+.kas-home-ring-card__value { font-size: 16px; font-weight: 500; }
+.kas-home-ring-card__meta { font-size: 12px; color: var(--kas-muted); }
+
+/* Daftar bawah: transaksi terakhir + perlu dicek */
+.kas-home-list { background: #fff; border-radius: 12px; box-shadow: var(--kas-shadow); padding: 24px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kas-home-list .kas-home-section-head { padding-bottom: 8px; }
+.kas-home-alerts { flex: 0 0 440px; width: 440px; }
+.kas-home-alert { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.kas-home-alert__icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.kas-home-alert__icon--danger { background: #fbe9e7; color: #c4352b; }
+.kas-home-alert__icon--warning { background: #f6efd9; color: #7a5a00; }
+.kas-home-alert__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kas-home-alert__title { font-size: 15px; }
+.kas-home-alert__desc { font-size: 13px; color: var(--kas-muted); overflow-wrap: anywhere; }
+.kas-home-empty-text { font-size: 14px; color: var(--kas-muted); margin: 8px 0; }
+
+.kas-home-add { display: none; }
+
+/* Ponsel (Figma HP — Beranda) */
+@media (max-width: 991.98px) {
+    .kas-home-page { display: flex; flex-direction: column; gap: 16px; }
+    .kas-home-head .kas-home-greeting, .kas-home-head .kas-btn { display: none; }
+    .kas-home-updated { font-size: 12px; }
+    .kas-home-row { flex-direction: column; gap: 16px; }
+    .kas-home-hero { padding: 20px; }
+    .kas-home-hero__amount { font-size: 40px; letter-spacing: -.8px; }
+    .kas-home-hero__flows { font-size: 13px; gap: 4px 16px; }
+    .kas-home-add { display: flex; }
+    .kas-home-status { flex-basis: auto; width: auto; padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+    .kas-home-status__head { display: contents; }
+    .kas-home-status__head .kas-tag { grid-column: 1; justify-self: start; }
+    .kas-home-status__head .kas-spacer { display: none; }
+    .kas-home-status__head .kas-home-chip-btn { grid-column: 2; grid-row: 1 / span 3; padding: 12px 18px; font-size: 14px; }
+    .kas-home-status__head .kas-home-chip-btn .kas-icon { display: none; }
+    .kas-home-status__title, .kas-home-status .kas-home-note { grid-column: 1; font-size: 14px; color: var(--kas-text); }
+    .kas-home-zone, .kas-home-zone-labels { display: none; }
+    .kas-home-status .kas-home-wait { grid-column: 1 / -1; }
+    .kas-home-bills { gap: 12px; padding: 16px; }
+    .kas-home-bills__icon, .kas-home-bills__divider, .kas-home-bills__item--overdue { display: none; }
+    .kas-home-bills__overdue-line { display: block; }
+    .kas-home-bills__link span { display: none; }
+    .kas-home-rings { overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 4px 16px 8px; }
+    .kas-home-ring-card { flex: 0 0 152px; scroll-snap-align: start; }
+    .kas-home-alerts { flex-basis: auto; width: auto; order: -1; }
+    .kas-home-list { background: transparent; box-shadow: none; padding: 0; gap: 8px; }
+    .kas-home-list .kas-home-section-head { padding-bottom: 0; }
+    .kas-home-list__body { background: #fff; border-radius: 12px; box-shadow: var(--kas-shadow); padding: 4px 16px; }
+}
+@media (max-width: 991.98px) {
+    /* Judul daftar di ponsel berada di luar kartu (Figma HP) */
+    .kas-home-split { display: flex; flex-direction: column; gap: 16px; }
+}

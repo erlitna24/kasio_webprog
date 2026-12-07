@@ -151,7 +151,7 @@
                                             stroke-dasharray="{{ number_format($len, 3, '.', '') }} {{ number_format($circ - $len, 3, '.', '') }}"
                                             stroke-dashoffset="{{ number_format(-$offset, 3, '.', '') }}"
                                             transform="rotate(-90 100 100)"/>
-                                    @php($offset += $len)
+                                    @php $offset += $len; @endphp
                                 @endforeach
                             </svg>
                             <div class="kas-donut__center">

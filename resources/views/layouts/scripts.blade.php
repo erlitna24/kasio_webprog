@@ -91,7 +91,28 @@
             });
         });
 
-        // Pindah antar-modal (Detail <-> Hapus) tanpa kembali ke daftar.
+        // Tukar panel di dalam popup (Detail <-> Konfirmasi hapus).
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-kas-toggle]');
+            if (!btn) { return; }
+            btn.dataset.kasToggle.split(',').forEach(function (sel) {
+                var el = document.querySelector(sel.trim());
+                if (el) { el.hidden = !el.hidden; }
+            });
+        });
+
+        // Popup yang ditampilkan server: klik di luar kotak atau tombol Esc = tutup (kembali ke daftar).
+        var staticModal = document.querySelector('[data-kas-static-modal]');
+        if (staticModal) {
+            staticModal.addEventListener('click', function (e) {
+                if (e.target === staticModal) { window.location.href = staticModal.dataset.kasCloseUrl; }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { window.location.href = staticModal.dataset.kasCloseUrl; }
+            });
+        }
+
+        // Pindah antar-modal Bootstrap tanpa kembali ke daftar.
         var switching = false;
         document.addEventListener('click', function (e) {
             if (e.target.closest('[data-kas-switch]')) { switching = true; }

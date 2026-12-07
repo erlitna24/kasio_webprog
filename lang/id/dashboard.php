@@ -15,6 +15,10 @@ return [
     'money_in' => 'Uang masuk',
     'money_out' => 'Uang keluar',
     'calculated_from' => 'Dihitung mulai :date',
+    'hero_in' => ':amount masuk :period',
+    'hero_out' => ':amount keluar :period',
+    'this_month' => 'bulan ini',
+    'in_month' => 'di :month',
     'before_start' => 'Bulan ini seluruhnya sebelum tanggal mulai catat (:date), jadi belum ada angka.',
 
     'coverage_title' => 'Kecukupan kas',
@@ -26,6 +30,23 @@ return [
         'no_expenses' => 'Belum bisa dihitung',
     ],
     'days_approx' => '± :days hari',
+    'days_enough' => 'Uang cukup untuk ± :days hari',
+    'days_enough_short' => 'Cukup ± :days hari.',
+    'advice' => [
+        'safe' => 'Kondisi kas aman.',
+        'warning' => 'Pertimbangkan belanja dengan hati-hati.',
+        'critical' => 'Dahulukan pengeluaran yang penting.',
+    ],
+    'wait_title' => [
+        'insufficient_data' => 'Data belum cukup',
+        'no_expenses' => 'Belum bisa dihitung',
+        'critical' => 'Kas habis',
+    ],
+    'wait_text' => [
+        'insufficient_data' => 'Perkiraan kecukupan kas muncul setelah catatan mencakup 30 hari. Saldo kas tetap bisa dilihat.',
+        'no_expenses' => 'Belum ada pengeluaran dalam 30 hari terakhir, jadi perkiraan belum bisa dihitung.',
+        'critical' => 'Saldo kas habis atau negatif. Periksa catatan dan pengeluaran.',
+    ],
     // Kalimat status kecukupan (7.3). :days sudah berupa label siap tampil.
     'coverage' => [
         'safe' => 'Kas cukup untuk sekitar :days hari pengeluaran tanpa tambahan uang masuk.',
@@ -43,15 +64,18 @@ return [
 
     'outstanding_title' => 'Tagihan belum lunas',
     'outstanding_overdue' => 'Di antaranya telat :amount',
+    'overdue_label' => 'Di antaranya telat',
     'outstanding_none' => 'Tidak ada tagihan yang belum lunas.',
     'outstanding_link' => 'Lihat tagihan',
 
     'alerts_title' => 'Perlu dicek',
     'alerts_count' => ':count peringatan',
     'alerts_empty' => 'Tidak ada peringatan saat ini.',
+    'alerts_view' => 'Lihat',
 
     'categories_title' => 'Pengeluaran per kategori',
     'categories_link' => 'Lihat arus kas',
+    'categories_link_short' => 'Semua',
     'categories_empty' => 'Belum ada pengeluaran pada periode ini.',
     'compared_to' => 'Dibanding :range',
     'share_of_total' => ':percent% dari total',
@@ -71,14 +95,17 @@ return [
 
     // Modal Atur batas (6.4)
     'settings' => [
-        'title' => 'Atur batas peringatan',
-        'threshold' => 'Kenaikan pengeluaran lebih dari (%)',
-        'critical_days' => 'Kritis jika kas cukup kurang dari (hari)',
-        'safe_days' => 'Aman jika kas cukup lebih dari (hari)',
+        'title' => 'Atur batas',
+        'subtitle' => 'Dipakai untuk status kecukupan kas dan peringatan.',
+        'threshold' => 'Peringatan bila pengeluaran naik lebih dari (%)',
+        'threshold_help' => 'Dibanding periode pembanding.',
+        'critical_days' => 'Kritis bila cukup kurang dari (hari)',
+        'safe_days' => 'Aman bila cukup lebih dari (hari)',
         'help' => 'Di antara keduanya berstatus Waspada.',
-        'safe_gt' => 'Batas Aman harus lebih besar dari batas Kritis.',
+        'safe_gt' => 'Harus lebih besar dari batas kritis (:value hari).',
         'save' => 'Simpan',
         'cancel' => 'Batal',
+        'reset' => 'Kembalikan bawaan',
         'close' => 'Tutup',
         'saving' => 'Menyimpan…',
     ],
