@@ -372,3 +372,119 @@ select.kas-input { cursor: pointer; }
     /* Judul daftar di ponsel berada di luar kartu (Figma HP) */
     .kas-home-split { display: flex; flex-direction: column; gap: 16px; }
 }
+
+/* =====================================================================
+   Arus Kas (Figma: Desktop — Arus Kas 1:983, HP — Arus Kas 1:479, 03-ArusKas/PilihTanggal 1:3722)
+   Semua class berawalan kas-cf- supaya tidak bentrok dengan gaya halaman lain.
+   ===================================================================== */
+.kas-cf-page { display: flex; flex-direction: column; gap: 28px; }
+.kas-cf-head { display: flex; align-items: center; gap: 12px; }
+.kas-cf-head__text { flex: 1 1 auto; min-width: 0; }
+.kas-cf-tabs .kas-seg__item { min-height: 36px; }
+
+/* Kartu teal: saldo awal → masuk → keluar → saldo akhir */
+.kas-cf-hero { position: relative; overflow: hidden; background: #0e5f6e; color: #fff; border-radius: 12px; padding: 24px 28px; }
+.kas-cf-hero__dots { position: absolute; right: 6px; top: 10px; width: 286px; height: 104px; pointer-events: none; }
+.kas-cf-hero__grid { position: relative; display: flex; align-items: center; gap: 24px; }
+.kas-cf-hero__divider { flex: 0 0 1px; width: 1px; height: 48px; background: rgba(255, 255, 255, .18); }
+.kas-cf-stat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kas-cf-stat__label { font-size: 13px; color: rgba(255, 255, 255, .72); }
+.kas-cf-stat__value { font-size: 26px; line-height: 1.15; letter-spacing: -.52px; color: #fff; overflow-wrap: anywhere; }
+.kas-cf-stat__value--in { color: #a7f3d0; }
+.kas-cf-stat__value--out { color: #ffc2b8; }
+.kas-cf-stat__sub { font-size: 12px; color: rgba(255, 255, 255, .72); }
+.kas-cf-hero__foot { position: relative; display: flex; align-items: center; gap: 8px; padding-top: 20px; }
+.kas-cf-hero__text { position: relative; flex: 1 1 auto; min-width: 0; margin: 0; font-size: 13px; color: rgba(255, 255, 255, .72); }
+.kas-cf-hero--note .kas-cf-hero__text { font-size: 14px; color: #fff; max-width: 640px; }
+
+/* Donat + per kategori */
+.kas-cf-row { display: flex; gap: 24px; align-items: flex-start; }
+.kas-cf-card-head { display: flex; align-items: center; gap: 8px; width: 100%; }
+.kas-cf-card-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 17px; line-height: 1.4; font-weight: 400; }
+.kas-cf-card-meta { font-size: 13px; color: var(--kas-muted); white-space: nowrap; }
+.kas-cf-empty { margin: 4px 0 8px; font-size: 14px; color: var(--kas-muted); text-align: center; }
+
+.kas-cf-donut-card { flex: 0 0 420px; width: 420px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.kas-cf-donut { position: relative; width: 300px; max-width: 100%; }
+.kas-cf-donut svg { display: block; width: 100%; height: auto; }
+.kas-cf-donut__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 0 18%; text-align: center; }
+.kas-cf-donut__total { font-size: 26px; line-height: 1.15; letter-spacing: -.52px; overflow-wrap: anywhere; }
+.kas-cf-donut__label { font-size: 12px; color: var(--kas-muted); }
+
+.kas-cf-cats { flex: 1 1 auto; min-width: 0; padding: 16px 24px; display: flex; flex-direction: column; }
+.kas-cf-cats .kas-cf-card-head { padding-bottom: 8px; }
+.kas-cf-cat { display: flex; align-items: center; gap: 14px; padding: 12px 0; color: inherit; text-decoration: none; }
+a.kas-cf-cat:hover .kas-cf-cat__name { text-decoration: underline; }
+a.kas-cf-cat:focus-visible { outline: 2px solid #0e0e0e; outline-offset: 2px; border-radius: 8px; }
+.kas-cf-cat__dot { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; }
+.kas-cf-cat__name { flex: 1 1 auto; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+.kas-cf-cat__end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.kas-cf-cat__amount { font-size: 15px; }
+.kas-cf-cat__meta { font-size: 13px; color: var(--kas-muted); }
+.kas-cf-cat__chev { flex: 0 0 18px; color: var(--kas-muted); }
+
+/* Grafik per minggu */
+.kas-cf-weekly { padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+.kas-cf-weekly__head { display: flex; align-items: center; gap: 12px; }
+.kas-cf-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--kas-muted); white-space: nowrap; }
+.kas-cf-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.kas-cf-legend__in { background: #0e6f80; }
+.kas-cf-legend__out { background: #c9c9c6; }
+.kas-cf-bars { display: flex; align-items: flex-end; justify-content: space-around; }
+.kas-cf-bars__group { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.kas-cf-bars__pair { display: flex; align-items: flex-end; gap: 6px; }
+.kas-cf-bars__col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.kas-cf-bars__value { font-size: 12px; color: var(--kas-muted); white-space: nowrap; }
+.kas-cf-bars__bar { display: block; width: 40px; border-radius: 6px 6px 0 0; }
+.kas-cf-bars__bar--in { background: #0e6f80; }
+.kas-cf-bars__bar--out { background: #c9c9c6; }
+.kas-cf-bars__label { font-size: 13px; color: var(--kas-muted); white-space: nowrap; }
+
+/* Bagian khusus ponsel (Figma HP — Arus Kas) */
+.kas-cf-mini, .kas-cf-balance, .kas-cf-mobile-title, .kas-cf-footnote { display: none; }
+
+/* Komputer kecil: empat angka jadi 2 × 2, donat di atas daftar kategori */
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .kas-cf-hero__grid { flex-wrap: wrap; row-gap: 16px; }
+    .kas-cf-hero__divider { display: none; }
+    .kas-cf-stat { flex: 1 1 40%; }
+    .kas-cf-row { flex-direction: column; align-items: stretch; }
+    .kas-cf-donut-card { flex-basis: auto; width: auto; }
+}
+
+@media (max-width: 991.98px) {
+    .kas-cf-page { gap: 20px; }
+    .kas-cf-head__text { display: none; }
+    .kas-cf-tabs { display: flex; width: 100%; }
+    .kas-cf-tabs .kas-seg__item { flex: 1 1 0; padding: 8px 10px; }
+    .kas-cf-hero { display: none; }
+    .kas-cf-hero.kas-cf-hero--note { display: block; padding: 20px; }
+    .kas-cf-desktop { display: none; }
+
+    .kas-cf-mini { display: flex; gap: 8px; }
+    .kas-cf-mini__item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+    .kas-cf-mini__label { font-size: 12px; color: var(--kas-muted); }
+    .kas-cf-mini__value { font-size: 14px; overflow-wrap: anywhere; }
+
+    .kas-cf-row { flex-direction: column; align-items: stretch; gap: 20px; }
+    .kas-cf-donut-card { flex-basis: auto; width: auto; padding: 24px 20px; gap: 12px; }
+    .kas-cf-donut { width: 232px; }
+    .kas-cf-donut__center { padding: 0 14%; }
+    .kas-cf-donut__total { font-size: 24px; }
+
+    .kas-cf-balance { display: block; background: #0e5f6e; color: #fff; border-radius: 12px; padding: 6px 16px; }
+    .kas-cf-balance__row { display: flex; align-items: center; gap: 8px; padding: 12px 0; }
+    .kas-cf-balance__row + .kas-cf-balance__row { border-top: 1px solid rgba(255, 255, 255, .18); }
+    .kas-cf-balance__row span { flex: 1 1 auto; min-width: 0; font-size: 14px; color: rgba(255, 255, 255, .72); }
+    .kas-cf-balance__row strong { font-size: 15px; font-weight: 400; color: #fff; white-space: nowrap; }
+
+    .kas-cf-mobile-title { display: block; margin: 0; font-size: 16px; line-height: 1.4; font-weight: 400; }
+    .kas-cf-cats { padding: 4px 16px; }
+    .kas-cf-cat { gap: 12px; }
+    .kas-cf-cat__name { flex: 1 0 84px; overflow-wrap: normal; }
+    .kas-cf-cat__end { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; }
+    .kas-cf-cat__amount { white-space: nowrap; }
+    .kas-cf-footnote { display: block; margin: 0; font-size: 12px; color: var(--kas-muted); }
+    .kas-cf-weekly { display: none; }
+}
