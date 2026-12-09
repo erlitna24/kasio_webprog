@@ -5,7 +5,9 @@
     $filters = $pageData['filters'];
     $summary = $pageData['summary'];
     $groups = collect($pageData['transactions'])->groupBy('transaction_date');
-    $query = ['month' => $filters['month'], 'type' => $filters['type']];
+    $query = array_filter(['month' => $filters['month'], 'type' => $filters['type'], 'category_id' => $filters['category_id'] ?? null]);
+    $filterCategory = $pageData['filter_category'] ?? null;
+    $categoryGroups = collect($pageData['filter_categories'])->groupBy('type');
     $net = $summary['net_cashflow'];
     $netNegative = str_starts_with($net, '-');
     $tabs = ['all' => __('Semua'), 'in' => __('Masuk'), 'out' => __('Keluar')];
@@ -15,7 +17,9 @@
         'raw_materials' => 'basket', 'salaries' => 'users', 'rent' => 'store', 'utilities' => 'bolt', 'other_expenses' => 'box',
     ];
     $signed = fn (string $amount, bool $isIn) => ($isIn ? '+' : '−') . Format::rupiah($amount);
-    $panelOpen = old('_form') === 'create' || ! $hasAny;
+    $panelOpen = old('_form') === 'create' || ! $hasAny || request()->boolean('catat');
+    // Sedang melihat satu kategori: form catat langsung memakai jenis dan kategori itu.
+    $prefill = $filterCategory && $filterCategory['code'] !== 'invoice_payment' ? $filterCategory : null;
 @endphp
 
 @section('title', __('Transaksi'))
@@ -49,16 +53,56 @@
             @endforeach
         </select>
         <x-icon name="chev-d" :size="16" />
+        @if ($filterCategory)<input type="hidden" name="category_id" value="{{ $filterCategory['id'] }}">@endif
     </form>
 
+    {{-- Saringan kategori: "Bahan baku" dari Arus Kas/Beranda langsung terpilih --}}
+    <form method="GET" action="{{ route('transactions.index') }}" class="kas-pill kas-tx-catpill @if ($filterCategory) is-active @endif">
+        <input type="hidden" name="month" value="{{ $filters['month'] }}">
+        <label for="filter-category" class="visually-hidden">{{ __('Kategori') }}</label>
+        <select id="filter-category" name="category_id" onchange="this.form.submit()">
+            <option value="">{{ __('Semua kategori') }}</option>
+            @foreach (['out' => __('Uang keluar'), 'in' => __('Uang masuk')] as $groupType => $groupLabel)
+                <optgroup label="{{ $groupLabel }}">
+                    @foreach ($categoryGroups[$groupType] ?? [] as $c)
+                        <option value="{{ $c['id'] }}" @selected($filterCategory && $filterCategory['id'] === $c['id'])>{{ __($c['name']) }}</option>
+                    @endforeach
+                </optgroup>
+            @endforeach
+        </select>
+        <x-icon name="chev-d" :size="16" />
+        @if ($filterCategory)
+            <a href="{{ route('transactions.index', ['month' => $filters['month']]) }}" class="kas-pill__clear"
+               aria-label="{{ __('Hapus saringan :category', ['category' => __($filterCategory['name'])]) }}"><x-icon name="x" :size="14" /></a>
+        @endif
+    </form>
+
+    @if ($filterCategory)
+        @php
+            $catTotal = $filterCategory['type'] === 'in' ? $summary['total_income'] : $summary['total_expense'];
+        @endphp
+        <div class="kas-toolbar__sum">
+            <div><span>{{ __('Total :category', ['category' => __($filterCategory['name'])]) }}</span><strong class="kas-amount {{ $filterCategory['type'] === 'in' ? 'kas-green' : 'kas-red' }}">{{ Format::rupiah($catTotal) }}</strong></div>
+            <div><span>{{ __(':count transaksi', ['count' => count($pageData['transactions'])]) }}</span></div>
+        </div>
+    @else
     <div class="kas-toolbar__sum" aria-label="{{ $summary['is_filtered'] ? __('Ringkasan hasil filter') : __('Ringkasan bulan ini') }}">
         <div><span>{{ __('Masuk') }}</span><strong class="kas-green kas-amount">{{ Format::rupiah($summary['total_income']) }}</strong></div>
         <div><span>{{ __('Keluar') }}</span><strong class="kas-red kas-amount">{{ Format::rupiah($summary['total_expense']) }}</strong></div>
         <div><span>{{ __('Selisih') }}</span><strong class="kas-amount">{{ $netNegative ? '−' . Format::rupiah(ltrim($net, '-')) : '+' . Format::rupiah($net) }}</strong></div>
     </div>
+    @endif
 </div>
 
 {{-- Ponsel: kartu ringkasan --}}
+@if ($filterCategory)
+    <div class="kas-sum-cards kas-sum-cards--one">
+        <div class="kas-sum-card">
+            <div class="kas-sum-card__label">{{ __('Total :category', ['category' => __($filterCategory['name'])]) }} · {{ __(':count transaksi', ['count' => count($pageData['transactions'])]) }}</div>
+            <div class="kas-sum-card__value kas-amount {{ $filterCategory['type'] === 'in' ? 'kas-green' : 'kas-red' }}">{{ Format::rupiah($catTotal) }}</div>
+        </div>
+    </div>
+@else
 <div class="kas-sum-cards">
     <div class="kas-sum-card">
         <div class="kas-sum-card__label"><x-icon name="in" :size="16" class="kas-green" />{{ __('Masuk') }}</div>
@@ -72,6 +116,7 @@
 @if ($summary['is_filtered'])
     <p class="kas-help mb-0">{{ __('Ringkasan hasil filter') }}</p>
 @endif
+@endif
 
 <div class="kas-tx-layout">
     {{-- Panel catat: komputer di kanan (selalu tampil), ponsel dibuka lewat tombol --}}
@@ -82,7 +127,7 @@
             'action' => route('transactions.store', $query),
             'method' => 'POST',
             'submissionKey' => $submissionKey,
-            'values' => ['type' => 'in', 'amount' => '', 'transaction_date' => $today, 'category_id' => '', 'description' => ''],
+            'values' => ['type' => $prefill['type'] ?? 'in', 'amount' => '', 'transaction_date' => $today, 'category_id' => $prefill['id'] ?? '', 'description' => ''],
             'categories' => $pageData['form_categories'],
             'submitLabel' => __('Simpan transaksi'),
         ])
@@ -114,7 +159,8 @@
                     <div class="kas-day-rows">
                     @foreach ($items as $t)
                         @php($isIn = $t['type'] === 'in')
-                        <a href="{{ route('transactions.show', ['transaction' => $t['id']] + $query) }}" class="kas-row">
+                        {{-- Bayaran tagihan langsung ke detail tagihannya (diubah/dihapus dari Tagihan) --}}
+                        <a href="{{ $t['invoice'] ? route('invoices.show', $t['invoice']['id']) : route('transactions.show', ['transaction' => $t['id']] + $query) }}" class="kas-row">
                             <span class="kas-iconbox"><x-icon :name="$categoryIcons[$t['category']['code']] ?? 'tag'" /></span>
                             <span class="kas-row__main">
                                 <span class="kas-row__title">{{ __($t['category']['name']) }}</span>

@@ -39,6 +39,7 @@ return [
     'before_start' => 'Periode ini seluruhnya sebelum tanggal mulai catat (:date), jadi belum ada angka.',
     'surplus' => 'Surplus kas',
     'deficit' => 'Defisit kas',
+    'even' => 'Seimbang',
     'surplus_text' => ':amount — uang masuk lebih besar dari uang keluar.',
     'deficit_text' => ':amount — uang keluar lebih besar dari uang masuk.',
     'even_text' => ':amount — uang masuk sama dengan uang keluar.',

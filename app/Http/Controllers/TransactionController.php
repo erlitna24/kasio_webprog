@@ -14,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -124,6 +123,7 @@ class TransactionController extends Controller
                 },
             ],
             'type' => ['nullable', 'in:all,in,out'],
+            'category_id' => ['nullable', 'integer'],
         ]);
 
         if ($validator->fails()) {
@@ -136,13 +136,22 @@ class TransactionController extends Controller
             ?? ($selected ? $selected->transaction_date->format('Y-m') : $currentMonth);
         $type = $request->query('type', 'all');
 
+        // Saringan kategori (dari Arus Kas, Beranda, peringatan, atau pilihan kategori). Jenis ikut kategori.
+        $filterCategory = $request->filled('category_id')
+            ? Category::query()->find((int) $request->query('category_id'))
+            : null;
+        if ($filterCategory) {
+            $type = $filterCategory->type;
+        }
+
         $start = Carbon::createFromFormat('!Y-m', $month)->startOfMonth();
         $end = $start->copy()->endOfMonth();
 
         $monthQuery = Transaction::query()
             ->where('user_id', $user->id)
             ->whereBetween('transaction_date', [$start->toDateString(), $end->toDateString()])
-            ->when($type !== 'all', fn ($query) => $query->where('type', $type));
+            ->when($type !== 'all', fn ($query) => $query->where('type', $type))
+            ->when($filterCategory, fn ($query) => $query->where('category_id', $filterCategory->id));
 
         $rows = (clone $monthQuery)
             ->with(['category', 'invoicePayment.invoice'])
@@ -172,13 +181,14 @@ class TransactionController extends Controller
 
         return view('transactions.index', [
             'pageData' => [
-                'filters' => ['month' => $month, 'type' => $type],
+                'filters' => ['month' => $month, 'type' => $type, 'category_id' => $filterCategory?->id],
+                'filter_category' => $filterCategory ? $categoryRow($filterCategory) : null,
                 'transactions' => $rows->map(fn (Transaction $t) => $this->row($t))->all(),
                 'summary' => [
                     'total_income' => $income,
                     'total_expense' => $expense,
                     'net_cashflow' => number_format((float) $income - (float) $expense, 2, '.', ''),
-                    'is_filtered' => $type !== 'all',
+                    'is_filtered' => $type !== 'all' || $filterCategory !== null,
                 ],
                 'form_categories' => $categories
                     ->where('code', '!=', 'invoice_payment')
@@ -239,15 +249,14 @@ class TransactionController extends Controller
     /** Saringan (bulan, jenis) dibawa lewat query string supaya tidak hilang setelah aksi. */
     private function filterQuery(Request $request): array
     {
-        return Arr::only($request->query(), ['month', 'type']);
+        return Arr::only($request->query(), ['month', 'type', 'category_id']);
     }
 
     private function toInvoice(Transaction $transaction): RedirectResponse
     {
         $invoiceId = $transaction->invoicePayment?->invoice_id;
 
-        // invoices.show baru ada setelah modul Tagihan selesai.
-        if ($invoiceId && Route::has('invoices.show')) {
+        if ($invoiceId) {
             return redirect()->route('invoices.show', $invoiceId);
         }
 

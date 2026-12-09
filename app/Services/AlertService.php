@@ -143,7 +143,7 @@ class AlertService
                 ]),
                 'related_id' => $row['category_id'],
                 'action_label' => __('alerts.view_details'),
-                'action_url' => route('cashflow.index', [], false),
+                'action_url' => route('transactions.index', ['month' => substr($start, 0, 7), 'type' => 'out', 'category_id' => $row['category_id']], false),
                 '_sort' => $percent,
             ];
         }

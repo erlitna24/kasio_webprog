@@ -203,6 +203,8 @@ select.kas-input { cursor: pointer; }
 @media (min-width: 992px) {
     .kas-day-group { display: block; }
     .kas-tx-panel.collapse:not(.show) { display: flex; } /* di komputer panel selalu tampil */
+    /* Panel catat ikut turun saat daftar digulir */
+    .kas-tx-panel { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; }
 }
 
 /* ---------- Modal ---------- */
@@ -487,4 +489,172 @@ a.kas-cf-cat:focus-visible { outline: 2px solid #0e0e0e; outline-offset: 2px; bo
     .kas-cf-cat__amount { white-space: nowrap; }
     .kas-cf-footnote { display: block; margin: 0; font-size: 12px; color: var(--kas-muted); }
     .kas-cf-weekly { display: none; }
+}
+
+/* =====================================================================
+   Alur: saringan kategori, kartu kategori yang bisa diklik, popup ponsel
+   ===================================================================== */
+.kas-tx-catpill.is-active { background: #e6f1f3; box-shadow: none; padding-right: 6px; }
+.kas-tx-catpill.is-active select { color: #0e5f6e; font-weight: 500; padding-right: 26px; }
+.kas-tx-catpill.is-active > .kas-icon { right: 40px; color: #0e5f6e; }
+.kas-pill__clear { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px;
+    color: #0e5f6e; border-left: 1px solid rgba(14, 95, 110, .18); border-radius: 0 6px 6px 0; }
+.kas-pill__clear .kas-icon { position: static; }
+.kas-pill__clear:hover { background: rgba(14, 95, 110, .1); color: #0e5f6e; }
+.kas-pill__clear:focus-visible { outline: 2px solid #0e0e0e; outline-offset: 1px; }
+.kas-sum-cards--one { grid-template-columns: 1fr !important; }
+
+a.kas-home-ring-card { color: inherit; text-decoration: none; transition: transform .12s ease, box-shadow .12s ease; }
+a.kas-home-ring-card:hover { transform: translateY(-2px); }
+a.kas-home-ring-card:hover .kas-home-ring-card__name { text-decoration: underline; }
+a.kas-home-ring-card:focus-visible { outline: 2px solid #0e0e0e; outline-offset: 2px; }
+
+/* Kotak angka tanpa panah naik-turun bawaan browser */
+.kas-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.kas-input[type="number"]::-webkit-outer-spin-button,
+.kas-input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Ponsel: popup menempel di bawah (bottom sheet) seperti Figma *-HP */
+@media (max-width: 575.98px) {
+    .kas-modal .modal-dialog,
+    .kas-modal .modal-dialog-centered { min-height: 0; height: auto; align-items: flex-end; top: auto; }
+    .kas-modal .modal-content { max-height: 92vh; overflow-y: auto; padding-top: 28px; }
+    .kas-modal .modal-content::before { content: ''; position: absolute; top: 10px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
+        border-radius: 2px; background: #d6d6d3; }
+    .kas-modal__foot .kas-spacer { display: none; }
+    .kas-modal__foot > .kas-btn, .kas-modal__foot > a.kas-btn, .kas-modal__foot > form, .kas-modal__foot > button { flex: 1 1 0; }
+    .kas-modal__foot > form .kas-btn { width: 100%; }
+    .kas-modal.fade .modal-dialog { transform: translateY(40px); }
+    .kas-modal.show .modal-dialog { transform: none; }
+}
+@media (max-width: 991.98px) {
+    .kas-toolbar .kas-tx-catpill { order: 1; }
+    .kas-toolbar > .kas-pill { flex: 1 1 0; min-width: 0; }
+    .kas-toolbar > .kas-pill select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+}
+#transaction-create-panel { scroll-margin-top: 80px; }
+
+/* =====================================================================
+   Tagihan (Figma Desktop — Tagihan, HP — Tagihan, 04-Tagihan/*)
+   ===================================================================== */
+.kas-inv-page { display: flex; flex-direction: column; gap: 28px; }
+.kas-inv-head { display: flex; align-items: center; gap: 12px; }
+.kas-inv-head .kas-page-head { flex: 1 1 auto; margin: 0; }
+.kas-inv-new { flex: 0 0 auto; }
+
+.kas-inv-hero { position: relative; overflow: hidden; display: flex; gap: 32px; background: #0e5f6e; color: #fff; border-radius: 12px; padding: 28px; }
+.kas-inv-hero__dots { position: absolute; right: 6px; top: 10px; width: 286px; height: 104px; pointer-events: none; }
+.kas-inv-hero__main { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.kas-inv-hero__label { font-size: 14px; color: rgba(255, 255, 255, .72); }
+.kas-inv-hero__amount { font-size: 44px; line-height: 1.15; letter-spacing: -.88px; margin: 4px 0 0; overflow-wrap: anywhere; }
+.kas-inv-hero__bar { display: flex; gap: 3px; height: 6px; }
+.kas-inv-hero__bar span { height: 6px; border-radius: 3px; }
+.kas-inv-hero__bar .is-overdue { flex: 0 0 auto; background: #fc7067; }
+.kas-inv-hero__bar .is-rest { flex: 1 1 0; background: rgba(255, 255, 255, .28); }
+.kas-inv-hero__stats { display: flex; gap: 16px; }
+.kas-inv-hero__stat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kas-inv-hero__key { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(255, 255, 255, .72); }
+.kas-inv-hero__key i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .45); }
+.kas-inv-hero__key i.is-overdue { background: #fc7067; }
+.kas-inv-hero__value { font-size: 15px; }
+.kas-inv-hero__meta { font-size: 12px; color: rgba(255, 255, 255, .72); }
+.kas-inv-hero__paid { position: relative; flex: 0 0 260px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+    padding-left: 32px; border-left: 1px solid rgba(255, 255, 255, .18); }
+.kas-inv-hero__check { width: 32px; height: 32px; border-radius: 8px; background: rgba(255, 255, 255, .12); display: flex; align-items: center; justify-content: center; }
+.kas-inv-hero__paid-label { font-size: 13px; color: rgba(255, 255, 255, .72); }
+.kas-inv-hero__paid-amount { font-size: 28px; line-height: 1.15; letter-spacing: -.56px; }
+
+.kas-inv-tabs { align-self: flex-start; }
+.kas-inv-tabs .kas-seg__item { font-size: 13px; }
+.kas-inv-tab-empty { padding: 24px; font-size: 14px; color: var(--kas-muted); text-align: center; }
+
+.kas-inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.kas-bill { display: flex; flex-direction: column; overflow: hidden; }
+.kas-bill__body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.kas-bill__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.kas-bill__initials { border-radius: 10px; font-size: 13px; font-weight: 500; }
+.kas-bill__name { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kas-bill__head .kas-row__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kas-bill__amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.kas-bill__remaining { font-size: 24px; line-height: 1.15; letter-spacing: -.48px; }
+.kas-bill__of { font-size: 13px; color: var(--kas-muted); }
+.kas-bill__progress { height: 4px; border-radius: 2px; background: var(--kas-soft); overflow: hidden; }
+.kas-bill__progress span { display: block; height: 4px; border-radius: 2px; background: #0e0e0e; }
+.kas-bill__paid { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.kas-bill__paid span:first-child { color: var(--kas-muted); }
+.kas-bill__actions { display: flex; gap: 8px; margin-top: auto; }
+.kas-bill__actions .kas-btn--primary { flex: 1 1 auto; }
+.kas-bill__banner { display: flex; align-items: center; gap: 8px; padding: 10px 20px; font-size: 13px; }
+.kas-bill__banner--danger { background: #fc7067; color: #fff; }
+.kas-bill__banner--warning { background: #eaae05; color: #0e0e0e; }
+.kas-bill__banner--safe { background: var(--kas-green); color: #fff; }
+.kas-bill__banner--neutral { background: var(--kas-soft); color: var(--kas-muted); }
+
+.kas-inv-bottom { display: flex; gap: 24px; align-items: flex-start; }
+.kas-inv-paid { flex: 1 1 auto; min-width: 0; background: #fff; border-radius: 12px; box-shadow: var(--kas-shadow); padding: 16px 24px; }
+.kas-inv-paid__head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; }
+.kas-inv-paid__title { flex: 1 1 auto; font-size: 17px; font-weight: 400; margin: 0; }
+.kas-inv-paid__count { font-size: 13px; color: var(--kas-muted); }
+.kas-inv-paid__row { display: flex; align-items: center; gap: 14px; padding: 12px 0; color: inherit; text-decoration: none; }
+.kas-inv-paid__row:hover .kas-row__title { text-decoration: underline; }
+.kas-inv-paid__amount { font-size: 15px; white-space: nowrap; }
+.kas-iconbox--green { background: #e6f2ea; color: var(--kas-green); border-radius: 10px; }
+.kas-inv-how { flex: 0 0 380px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.kas-inv-how__title { font-size: 17px; font-weight: 400; margin: 0; }
+.kas-inv-how__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.kas-inv-how__list li { display: flex; gap: 12px; font-size: 14px; color: var(--kas-muted); }
+.kas-inv-how__list li span { flex: 0 0 24px; height: 24px; border-radius: 6px; background: var(--kas-soft); color: var(--kas-text);
+    font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+.kas-inv-empty { padding: 32px 24px; }
+
+/* Popup Tagihan */
+.kas-modal--wide .modal-dialog { max-width: 640px; }
+.kas-modal--md .modal-dialog { max-width: 560px; }
+.kas-modal--sm .modal-dialog { max-width: 460px; }
+.kas-modal__text { font-size: 14px; color: var(--kas-muted); margin: 0; }
+.kas-inv-number { overflow-wrap: anywhere; }
+.kas-inv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+.kas-inv-form__section { grid-column: 1 / -1; font-size: 14px; font-weight: 500; margin: 0; }
+.kas-inv-form__note { background: var(--kas-soft); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--kas-muted); margin: 0; }
+.kas-inv-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--kas-muted); }
+.kas-inv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kas-inv-stats > div { background: var(--kas-bg); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kas-inv-stats span { font-size: 12px; color: var(--kas-muted); }
+.kas-inv-stats strong { font-size: 16px; font-weight: 400; overflow-wrap: anywhere; }
+.kas-inv-history__title { font-size: 14px; font-weight: 500; margin: 0 0 10px; }
+.kas-inv-history { list-style: none; margin: 0; padding: 0; border: 1px solid var(--kas-border); border-radius: 10px; }
+.kas-inv-history li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 14px; }
+.kas-inv-history li + li { border-top: 1px solid var(--kas-border); }
+.kas-inv-history__delete { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px;
+    background: var(--kas-red-bg); color: var(--kas-red); font-size: 12px; text-decoration: none; flex: 0 0 auto; }
+.kas-inv-history__delete:hover { background: #f6d6d2; color: var(--kas-red); }
+.kas-inv-remaining { display: flex; align-items: center; gap: 12px; background: #e7f0f1; color: #0e5f6e; border-radius: 10px; padding: 14px 16px; }
+.kas-inv-remaining span { flex: 1 1 auto; font-size: 13px; }
+.kas-inv-remaining strong { font-size: 18px; font-weight: 400; }
+.kas-inv-refused { display: flex; gap: 10px; align-items: flex-start; }
+.kas-inv-refused .kas-icon { flex: 0 0 16px; margin-top: 2px; }
+
+@media (max-width: 991.98px) {
+    .kas-inv-page { gap: 16px; }
+    .kas-inv-head .kas-page-head { display: none; }
+    .kas-inv-new { flex: 1 1 auto; }
+    .kas-inv-hero { flex-direction: column; gap: 16px; padding: 20px; }
+    .kas-inv-hero__amount { font-size: 36px; letter-spacing: -.72px; }
+    .kas-inv-hero__paid { flex: 0 0 auto; flex-direction: row; align-items: center; gap: 10px; padding: 14px 0 0;
+        border-left: 0; border-top: 1px solid rgba(255, 255, 255, .18); }
+    .kas-inv-hero__paid-label { flex: 1 1 auto; }
+    .kas-inv-hero__paid-amount { font-size: 15px; letter-spacing: 0; }
+    .kas-inv-tabs { align-self: stretch; display: flex; }
+    .kas-inv-tabs .kas-seg__item { flex: 1 1 0; padding: 8px 6px; }
+    .kas-inv-grid { grid-template-columns: 1fr; gap: 16px; }
+    .kas-inv-bottom { flex-direction: column; align-items: stretch; gap: 16px; }
+    .kas-inv-paid { padding: 12px 16px; }
+    .kas-inv-how { flex: 0 0 auto; }
+}
+@media (max-width: 575.98px) {
+    .kas-inv-form { grid-template-columns: 1fr; gap: 16px; }
+    .kas-inv-stats { gap: 8px; }
+    .kas-inv-stats > div { padding: 10px; }
+    .kas-inv-stats strong { font-size: 14px; }
+    .kas-inv-hero__stats { gap: 12px; }
 }

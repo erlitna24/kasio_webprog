@@ -33,7 +33,10 @@ class Format
 
         $text = is_float($value) ? sprintf('%.2f', $value) : (string) $value;
         $negative = str_starts_with($text, '-');
-        $int = explode('.', ltrim($text, '+-'))[0];
+        [$int, $frac] = array_pad(explode('.', ltrim($text, '+-')), 2, '');
+        if ($frac !== '' && (int) $frac[0] >= 5) {
+            $int = (string) ((int) $int + 1);
+        }
         $int = ltrim($int, '0');
         $int = $int === '' ? '0' : $int;
 

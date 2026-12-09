@@ -4,6 +4,8 @@ use App\Http\Controllers\AlertSettingController;
 use App\Http\Controllers\BusinessProfileController;
 use App\Http\Controllers\CashflowController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\InvoicePaymentController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -33,10 +35,16 @@ Route::middleware('auth')->group(function () {
         Route::patch('/alert-settings', [AlertSettingController::class, 'update'])->name('alert-settings.update');
         Route::get('/cashflow', [CashflowController::class, 'index'])->name('cashflow.index');
 
-        // ---- Orang 3: Tagihan (SEMENTARA, ganti dengan InvoiceController + route pembayaran, dokumen 11.6) ----
-        // invoices.show sudah dipakai peringatan Beranda dan baris "Dari tagihan", jadi wajib ada walau sementara.
-        Route::view('/invoices', 'placeholder', ['title' => 'Tagihan'])->name('invoices.index');
-        Route::view('/invoices/{invoice}', 'placeholder', ['title' => 'Tagihan'])->name('invoices.show');
+        // ---- Orang 3: Tagihan ----
+        // /invoices/create didaftarkan sebelum parameter dinamis.
+        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+        Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+        Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+        Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy');
+        Route::post('/invoices/{invoice}/payments', [InvoicePaymentController::class, 'store'])->name('invoice-payments.store');
+        Route::delete('/invoices/{invoice}/payments/{payment}', [InvoicePaymentController::class, 'destroy'])
+            ->scopeBindings()->name('invoice-payments.destroy');
 
         // ---- Orang 1: Transaksi ----
         Route::resource('transactions', TransactionController::class)

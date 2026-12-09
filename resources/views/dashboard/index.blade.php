@@ -70,7 +70,7 @@
             <h1 class="kas-home-greeting">{{ __('dashboard.greeting', ['name' => auth()->user()->name]) }}</h1>
             <p class="kas-home-updated">{{ $updatedAt ? __('dashboard.updated', ['datetime' => $updatedAt]) : __('dashboard.updated_none') }}</p>
         </div>
-        <a href="{{ route('transactions.index') }}" class="kas-btn kas-btn--primary"><x-icon name="plus" :size="16" />{{ __('dashboard.record_cta') }}</a>
+        <a href="{{ route('transactions.index', ['catat' => 1]) }}" class="kas-btn kas-btn--primary"><x-icon name="plus" :size="16" />{{ __('dashboard.record_cta') }}</a>
     </div>
 
     {{-- Saldo + status kecukupan --}}
@@ -106,7 +106,7 @@
             @endif
         </section>
 
-        <a href="{{ route('transactions.index') }}" class="kas-btn kas-btn--primary kas-btn--block kas-home-add">
+        <a href="{{ route('transactions.index', ['catat' => 1]) }}#transaction-create-panel" class="kas-btn kas-btn--primary kas-btn--block kas-home-add">
             <x-icon name="plus" :size="16" />{{ __('dashboard.record_cta') }}
         </a>
 
@@ -204,7 +204,8 @@
                         }
                         $arc = $ringLength * max(0, min(100, $row['share_percent'])) / 100;
                     @endphp
-                    <div class="kas-home-ring-card">
+                    <a class="kas-home-ring-card" href="{{ route('transactions.index', ['month' => substr($d['period']['start'], 0, 7), 'type' => 'out', 'category_id' => $row['category_id']]) }}"
+                       aria-label="{{ __('Lihat transaksi :category', ['category' => __('categories.'.$row['code'])]) }}">
                         <div class="kas-home-ring" style="color: {{ $style['color'] }}" aria-hidden="true">
                             <svg class="kas-home-ring__svg" width="48" height="48" viewBox="0 0 48 48">
                                 <circle cx="24" cy="24" r="{{ $ringRadius }}" fill="none" stroke="{{ $style['track'] }}" stroke-width="3"/>
@@ -216,7 +217,7 @@
                         <span class="kas-home-ring-card__name">{{ __('categories.'.$row['code']) }}</span>
                         <span class="kas-home-ring-card__value kas-amount" title="{{ Format::rupiah($row['total']) }}">{{ Format::rupiahShort($row['total']) }}</span>
                         <span class="kas-home-ring-card__meta">{{ $meta }}</span>
-                    </div>
+                    </a>
                 @endforeach
             </div>
             <p class="kas-home-note mb-0">

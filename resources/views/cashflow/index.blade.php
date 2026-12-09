@@ -135,7 +135,7 @@
                 </div>
             </div>
             <div class="kas-cf-hero__foot">
-                <span class="kas-tag {{ $net < 0 ? 'kas-tag--danger' : 'kas-tag--safe' }}">{{ $net < 0 ? __('cashflow.deficit') : __('cashflow.surplus') }}</span>
+                <span class="kas-tag {{ $net < 0 ? 'kas-tag--danger' : ($net > 0 ? 'kas-tag--safe' : 'kas-tag--neutral') }}">{{ $net < 0 ? __('cashflow.deficit') : ($net > 0 ? __('cashflow.surplus') : __('cashflow.even')) }}</span>
                 <p class="kas-cf-hero__text">
                     {{ __('cashflow.'.$netKey, ['amount' => $signed($net)]) }} {{ __('cashflow.not_profit') }}
                     @if ($d['partial'])
@@ -265,7 +265,7 @@
         </p>
 
         {{-- Grafik per minggu (hanya periode bulan) --}}
-        @if ($chart && count($chart['labels']) > 0)
+        @if ($chart && count($chart['labels']) > 0 && (array_sum($chart['income']) + array_sum($chart['expense'])) > 0)
             <section class="kas-card kas-cf-weekly" aria-labelledby="cf-weekly-title">
                 <div class="kas-cf-weekly__head">
                     <h2 class="kas-cf-card-title" id="cf-weekly-title">{{ __('cashflow.weekly_title') }}</h2>
