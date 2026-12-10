@@ -5,6 +5,7 @@
 @use('App\Support\Format')
 @use('App\Support\DateLabel')
 @use('App\Support\Money')
+@use('App\Support\CategoryStyle')
 
 @extends('layouts.app')
 
@@ -96,9 +97,15 @@
             @if ($d['total_income'] === null)
                 <div class="kas-home-hero__note">{{ __('dashboard.before_start', ['date' => Format::date($profile->opening_balance_date)]) }}</div>
             @else
-                <div class="kas-home-hero__flows">
-                    <span class="kas-home-hero__in"><x-icon name="in" :size="16" />{{ __('dashboard.hero_in', ['amount' => Format::rupiah($d['total_income']), 'period' => $periodText]) }}</span>
-                    <span class="kas-home-hero__out"><x-icon name="out" :size="16" />{{ __('dashboard.hero_out', ['amount' => Format::rupiah($d['total_expense']), 'period' => $periodText]) }}</span>
+                <div class="kas-home-flowboxes">
+                    <div class="kas-home-flowbox">
+                        <span class="kas-home-flowbox__label">{{ __('Uang masuk') }}</span>
+                        <span class="kas-home-flowbox__value kas-home-hero__in kas-amount">{{ Format::rupiah($d['total_income']) }}</span>
+                    </div>
+                    <div class="kas-home-flowbox">
+                        <span class="kas-home-flowbox__label">{{ __('Uang keluar') }}</span>
+                        <span class="kas-home-flowbox__value kas-home-hero__out kas-amount">{{ Format::rupiah($d['total_expense']) }}</span>
+                    </div>
                 </div>
                 @if ($d['partial'])
                     <div class="kas-home-hero__note">{{ __('dashboard.calculated_from', ['date' => Format::date($d['period']['effective_start'])]) }}</div>
@@ -237,13 +244,14 @@
                 @forelse ($d['recent_transactions'] as $tx)
                     @php
                         $isIn = $tx['type'] === 'in';
+                        $catStyle = CategoryStyle::for($tx['category']['code']);
                         $href = $tx['invoice'] ? route('invoices.show', $tx['invoice']['id']) : route('transactions.show', $tx['id']);
                         $sub = $tx['invoice']
                             ? trim(($tx['invoice']['payment_note'] ?? '').' '.($tx['invoice']['customer_name'] ?? '')).' · '.__('dashboard.from_invoice')
                             : ($tx['description'] ?: '-');
                     @endphp
                     <a class="kas-row" href="{{ $href }}">
-                        <span class="kas-iconbox"><x-icon :name="$txIcons[$tx['category']['code']] ?? 'tag'" /></span>
+                        <span class="kas-iconbox" style="background: {{ $catStyle['track'] }}; color: {{ $catStyle['color'] }}" aria-hidden="true"><x-icon :name="$catStyle['icon']" /></span>
                         <span class="kas-row__main">
                             <span class="kas-row__title">{{ __('categories.'.$tx['category']['code']) }}</span>
                             <span class="kas-row__sub">{{ $sub }}</span>

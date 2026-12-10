@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @use('App\Support\Format')
+@use('App\Support\CategoryStyle')
 
 @php
     $filters = $pageData['filters'];
@@ -36,90 +37,7 @@
     <x-icon name="plus" :size="16" /> {{ __('Catat transaksi') }}
 </button>
 
-<div class="kas-toolbar">
-    <nav class="kas-seg" aria-label="{{ __('Saring jenis transaksi') }}">
-        @foreach ($tabs as $value => $label)
-            <a class="kas-seg__item @if ($filters['type'] === $value) is-active @endif" @if ($filters['type'] === $value) aria-current="true" @endif
-               href="{{ route('transactions.index', ['month' => $filters['month'], 'type' => $value]) }}">{{ $label }}</a>
-        @endforeach
-    </nav>
-
-    <form method="GET" action="{{ route('transactions.index') }}" class="kas-pill">
-        <input type="hidden" name="type" value="{{ $filters['type'] }}">
-        <label for="filter-month" class="visually-hidden">{{ __('Bulan') }}</label>
-        <select id="filter-month" name="month" onchange="this.form.submit()">
-            @foreach ($monthOptions as $option)
-                <option value="{{ $option }}" @selected($option === $filters['month'])>{{ Format::month($option) }}</option>
-            @endforeach
-        </select>
-        <x-icon name="chev-d" :size="16" />
-        @if ($filterCategory)<input type="hidden" name="category_id" value="{{ $filterCategory['id'] }}">@endif
-    </form>
-
-    {{-- Saringan kategori: "Bahan baku" dari Arus Kas/Beranda langsung terpilih --}}
-    <form method="GET" action="{{ route('transactions.index') }}" class="kas-pill kas-tx-catpill @if ($filterCategory) is-active @endif">
-        <input type="hidden" name="month" value="{{ $filters['month'] }}">
-        <label for="filter-category" class="visually-hidden">{{ __('Kategori') }}</label>
-        <select id="filter-category" name="category_id" onchange="this.form.submit()">
-            <option value="">{{ __('Semua kategori') }}</option>
-            @foreach (['out' => __('Uang keluar'), 'in' => __('Uang masuk')] as $groupType => $groupLabel)
-                <optgroup label="{{ $groupLabel }}">
-                    @foreach ($categoryGroups[$groupType] ?? [] as $c)
-                        <option value="{{ $c['id'] }}" @selected($filterCategory && $filterCategory['id'] === $c['id'])>{{ __($c['name']) }}</option>
-                    @endforeach
-                </optgroup>
-            @endforeach
-        </select>
-        <x-icon name="chev-d" :size="16" />
-        @if ($filterCategory)
-            <a href="{{ route('transactions.index', ['month' => $filters['month']]) }}" class="kas-pill__clear"
-               aria-label="{{ __('Hapus saringan :category', ['category' => __($filterCategory['name'])]) }}"><x-icon name="x" :size="14" /></a>
-        @endif
-    </form>
-
-    @if ($filterCategory)
-        @php
-            $catTotal = $filterCategory['type'] === 'in' ? $summary['total_income'] : $summary['total_expense'];
-        @endphp
-        <div class="kas-toolbar__sum">
-            <div><span>{{ __('Total :category', ['category' => __($filterCategory['name'])]) }}</span><strong class="kas-amount {{ $filterCategory['type'] === 'in' ? 'kas-green' : 'kas-red' }}">{{ Format::rupiah($catTotal) }}</strong></div>
-            <div><span>{{ __(':count transaksi', ['count' => count($pageData['transactions'])]) }}</span></div>
-        </div>
-    @else
-    <div class="kas-toolbar__sum" aria-label="{{ $summary['is_filtered'] ? __('Ringkasan hasil filter') : __('Ringkasan bulan ini') }}">
-        <div><span>{{ __('Masuk') }}</span><strong class="kas-green kas-amount">{{ Format::rupiah($summary['total_income']) }}</strong></div>
-        <div><span>{{ __('Keluar') }}</span><strong class="kas-red kas-amount">{{ Format::rupiah($summary['total_expense']) }}</strong></div>
-        <div><span>{{ __('Selisih') }}</span><strong class="kas-amount">{{ $netNegative ? '−' . Format::rupiah(ltrim($net, '-')) : '+' . Format::rupiah($net) }}</strong></div>
-    </div>
-    @endif
-</div>
-
-{{-- Ponsel: kartu ringkasan --}}
-@if ($filterCategory)
-    <div class="kas-sum-cards kas-sum-cards--one">
-        <div class="kas-sum-card">
-            <div class="kas-sum-card__label">{{ __('Total :category', ['category' => __($filterCategory['name'])]) }} · {{ __(':count transaksi', ['count' => count($pageData['transactions'])]) }}</div>
-            <div class="kas-sum-card__value kas-amount {{ $filterCategory['type'] === 'in' ? 'kas-green' : 'kas-red' }}">{{ Format::rupiah($catTotal) }}</div>
-        </div>
-    </div>
-@else
-<div class="kas-sum-cards">
-    <div class="kas-sum-card">
-        <div class="kas-sum-card__label"><x-icon name="in" :size="16" class="kas-green" />{{ __('Masuk') }}</div>
-        <div class="kas-sum-card__value kas-amount">{{ Format::rupiah($summary['total_income']) }}</div>
-    </div>
-    <div class="kas-sum-card">
-        <div class="kas-sum-card__label"><x-icon name="out" :size="16" class="kas-red" />{{ __('Keluar') }}</div>
-        <div class="kas-sum-card__value kas-amount">{{ Format::rupiah($summary['total_expense']) }}</div>
-    </div>
-</div>
-@if ($summary['is_filtered'])
-    <p class="kas-help mb-0">{{ __('Ringkasan hasil filter') }}</p>
-@endif
-@endif
-
 <div class="kas-tx-layout">
-    {{-- Panel catat: komputer di kanan (selalu tampil), ponsel dibuka lewat tombol --}}
     <section class="kas-card kas-tx-panel order-lg-2 collapse @if ($panelOpen) show @endif" id="transaction-create-panel" aria-labelledby="create-title">
         <h2 class="kas-tx-panel__title" id="create-title">{{ __('Catat transaksi') }}</h2>
         @include('transactions._form', [
@@ -133,9 +51,72 @@
         ])
     </section>
 
+    <div class="kas-tx-main order-lg-1">
+    <div class="kas-toolbar kas-tx-filter">
+        <nav class="kas-seg" aria-label="{{ __('Saring jenis transaksi') }}">
+            @foreach ($tabs as $value => $label)
+                <a class="kas-seg__item @if ($filters['type'] === $value) is-active @endif" @if ($filters['type'] === $value) aria-current="true" @endif
+                   href="{{ route('transactions.index', ['month' => $filters['month'], 'type' => $value]) }}">{{ $label }}</a>
+            @endforeach
+        </nav>
+
+        <form method="GET" action="{{ route('transactions.index') }}" class="kas-pill">
+            <input type="hidden" name="type" value="{{ $filters['type'] }}">
+            <label for="filter-month" class="visually-hidden">{{ __('Bulan') }}</label>
+            <select id="filter-month" name="month" onchange="this.form.submit()">
+                @foreach ($monthOptions as $option)
+                    <option value="{{ $option }}" @selected($option === $filters['month'])>{{ Format::month($option) }}</option>
+                @endforeach
+            </select>
+            <x-icon name="chev-d" :size="16" />
+            @if ($filterCategory)<input type="hidden" name="category_id" value="{{ $filterCategory['id'] }}">@endif
+        </form>
+
+        <form method="GET" action="{{ route('transactions.index') }}" class="kas-pill kas-tx-catpill @if ($filterCategory) is-active @endif">
+            <input type="hidden" name="month" value="{{ $filters['month'] }}">
+            <label for="filter-category" class="visually-hidden">{{ __('Kategori') }}</label>
+            <select id="filter-category" name="category_id" onchange="this.form.submit()">
+                <option value="">{{ __('Semua kategori') }}</option>
+                @foreach (['out' => __('Uang keluar'), 'in' => __('Uang masuk')] as $groupType => $groupLabel)
+                    <optgroup label="{{ $groupLabel }}">
+                        @foreach ($categoryGroups[$groupType] ?? [] as $c)
+                            <option value="{{ $c['id'] }}" @selected($filterCategory && $filterCategory['id'] === $c['id'])>{{ __($c['name']) }}</option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+            <x-icon name="chev-d" :size="16" />
+            @if ($filterCategory)
+                <a href="{{ route('transactions.index', ['month' => $filters['month']]) }}" class="kas-pill__clear"
+                   aria-label="{{ __('Hapus saringan :category', ['category' => __($filterCategory['name'])]) }}"><x-icon name="x" :size="14" /></a>
+            @endif
+        </form>
+
+    </div>
+
+    <section class="kas-tx-summary" aria-labelledby="tx-summary-title">
+        <h2 class="kas-tx-summary__title" id="tx-summary-title">
+            {{ $summary['is_filtered'] || $filterCategory ? __('Ringkasan hasil filter') : __('Ringkasan') }}
+            @if ($filterCategory) · {{ __(':count transaksi', ['count' => count($pageData['transactions'])]) }}@endif
+        </h2>
+        <div class="kas-sum-cards">
+            <div class="kas-sum-card">
+                <div class="kas-sum-card__label">{{ __('Uang masuk') }}</div>
+                <div class="kas-sum-card__value kas-green kas-amount">{{ Format::rupiah($summary['total_income']) }}</div>
+            </div>
+            <div class="kas-sum-card">
+                <div class="kas-sum-card__label">{{ __('Uang keluar') }}</div>
+                <div class="kas-sum-card__value kas-amount">{{ Format::rupiah($summary['total_expense']) }}</div>
+            </div>
+            <div class="kas-sum-card">
+                <div class="kas-sum-card__label">{{ __('Selisih') }}</div>
+                <div class="kas-sum-card__value kas-amount {{ $netNegative ? 'kas-red' : 'kas-green' }}">{{ $netNegative ? '−' . Format::rupiah(ltrim($net, '-')) : '+' . Format::rupiah($net) }}</div>
+            </div>
+        </div>
+    </section>
+
     @if ($groups->isEmpty())
-        {{-- Figma 05-Kosong/Transaksi --}}
-        <section class="kas-card kas-empty flex-grow-1 order-lg-1">
+        <section class="kas-card kas-empty">
             <span class="kas-empty__icon"><x-icon name="list" :size="22" /></span>
             @if (! $hasAny)
                 <h2 class="kas-empty__title">{{ __('Belum ada transaksi') }}</h2>
@@ -146,7 +127,7 @@
             @endif
         </section>
     @else
-        <section class="kas-card kas-tx-list order-lg-1" aria-label="{{ __('Daftar transaksi') }}">
+        <section class="kas-card kas-tx-list" aria-label="{{ __('Daftar transaksi') }}">
             @foreach ($groups as $date => $items)
                 @php
                     $dayNet = $items->sum(fn ($t) => ($t['type'] === 'in' ? 1 : -1) * (int) explode('.', $t['amount'])[0]);
@@ -159,14 +140,18 @@
                     <div class="kas-day-rows">
                     @foreach ($items as $t)
                         @php($isIn = $t['type'] === 'in')
-                        {{-- Bayaran tagihan langsung ke detail tagihannya (diubah/dihapus dari Tagihan) --}}
+                        @php($catStyle = CategoryStyle::for($t['category']['code']))
                         <a href="{{ $t['invoice'] ? route('invoices.show', $t['invoice']['id']) : route('transactions.show', ['transaction' => $t['id']] + $query) }}" class="kas-row">
-                            <span class="kas-iconbox"><x-icon :name="$categoryIcons[$t['category']['code']] ?? 'tag'" /></span>
+                            <span class="kas-iconbox" style="background: {{ $catStyle['track'] }}; color: {{ $catStyle['color'] }}" aria-hidden="true"><x-icon :name="$catStyle['icon']" /></span>
                             <span class="kas-row__main">
-                                <span class="kas-row__title">{{ __($t['category']['name']) }}</span>
+                                <span class="kas-row__head">
+                                    <span class="kas-row__title">{{ __($t['category']['name']) }}</span>
+                                    <span class="kas-badge kas-badge--{{ $isIn ? 'in' : 'out' }}">{{ $isIn ? __('Masuk') : __('Keluar') }}</span>
+                                    @if ($t['invoice'])<span class="kas-badge kas-badge--muted">{{ __('Dari tagihan') }}</span>@endif
+                                </span>
                                 <span class="kas-row__sub">
                                     @if ($t['invoice'])
-                                        {{ trim(($t['invoice']['payment_note'] ?? '') . ' ' . ($t['invoice']['customer_name'] ?? '')) }} · {{ __('Dari tagihan') }}
+                                        {{ trim(($t['invoice']['payment_note'] ?? '') . ' ' . ($t['invoice']['customer_name'] ?? '')) }}
                                     @else
                                         {{ $t['description'] ?: '-' }}
                                     @endif
@@ -183,6 +168,7 @@
             @endforeach
         </section>
     @endif
+    </div>
 </div>
 
 @include('transactions._modals')

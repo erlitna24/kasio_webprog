@@ -75,8 +75,19 @@
             $cursor += $part;
         }
 
-        // Grafik per minggu: tinggi batang maksimal 160 px (Figma)
         $chartMax = ($chart && count($chart['labels']) > 0) ? max(1, ...$chart['income'], ...$chart['expense']) : 1;
+        $rawStep = $chartMax / 5;
+        $magnitude = 10 ** floor(log10($rawStep));
+        $chartStep = 10 * $magnitude;
+        foreach ([1, 2, 2.5, 5, 10] as $niceFactor) {
+            if ($niceFactor * $magnitude >= $rawStep) {
+                $chartStep = $niceFactor * $magnitude;
+                break;
+            }
+        }
+        $chartStep = max(1, (int) round($chartStep));
+        $chartTicks = max(1, (int) ceil($chartMax / $chartStep));
+        $chartAxisMax = $chartStep * $chartTicks;
     }
 @endphp
 
@@ -89,6 +100,9 @@
             <h1 class="kas-page-title">{{ __('cashflow.title') }}</h1>
             <p class="kas-page-sub">{{ $updatedAt ? __('cashflow.updated', ['datetime' => $updatedAt]) : __('cashflow.updated_none') }}</p>
         </div>
+    </div>
+
+    <div class="kas-card kas-cf-filter">
         <nav class="kas-seg kas-cf-tabs" aria-label="{{ __('cashflow.period_label') }}">
             <a href="{{ route('cashflow.index', ['period' => 'week']) }}" class="kas-seg__item @if ($tab === 'week') is-active @endif" @if ($tab === 'week') aria-current="page" @endif>{{ __('cashflow.week') }}</a>
             <a href="{{ route('cashflow.index') }}" class="kas-seg__item @if ($tab === 'month') is-active @endif" @if ($tab === 'month') aria-current="page" @endif>{{ __('cashflow.month') }}</a>
@@ -97,6 +111,7 @@
                 <span class="d-none d-lg-inline">{{ __('cashflow.custom') }}</span><span class="d-lg-none">{{ __('cashflow.custom_short') }}</span>
             </a>
         </nav>
+        <span class="kas-cf-filter__range">{{ __('Periode: :range', ['range' => DateLabel::range($period['start'], $period['end'])]) }}</span>
     </div>
 
     @if ($s === null)
@@ -109,6 +124,7 @@
         {{-- Komputer: ringkasan empat angka + surplus/defisit --}}
         <section class="kas-cf-hero" aria-label="{{ __('cashflow.title') }}">
             <img src="{{ asset('images/deco-dots.svg') }}" alt="" class="kas-cf-hero__dots">
+            <span class="kas-cf-hero__title">{{ __('Ringkasan') }}</span>
             <div class="kas-cf-hero__grid">
                 <div class="kas-cf-stat">
                     <span class="kas-cf-stat__label">{{ __('cashflow.opening') }}</span>
@@ -239,7 +255,6 @@
                         $tag = $href ? 'a' : 'div';
                     @endphp
                     <{{ $tag }} class="kas-cf-cat" @if ($href) href="{{ $href }}" aria-label="{{ __('cashflow.view_transactions', ['category' => $name]) }}" @endif>
-                        <span class="kas-cf-cat__dot" style="background: {{ $style['color'] }}" aria-hidden="true"></span>
                         <span class="kas-iconbox" style="background: {{ $style['track'] }}; color: {{ $style['color'] }}" aria-hidden="true">
                             <x-icon :name="$style['icon']" :size="20" />
                         </span>
@@ -272,26 +287,34 @@
                     <span class="kas-cf-legend"><i class="kas-cf-legend__in" aria-hidden="true"></i>{{ __('cashflow.legend_in') }}</span>
                     <span class="kas-cf-legend"><i class="kas-cf-legend__out" aria-hidden="true"></i>{{ __('cashflow.legend_out') }}</span>
                 </div>
-                <div class="kas-cf-bars">
-                    @foreach ($chart['labels'] as $i => $label)
-                        <div class="kas-cf-bars__group" title="{{ DateLabel::range($label, $chart['ends'][$i]) }}">
-                            <div class="kas-cf-bars__pair">
-                                <div class="kas-cf-bars__col">
-                                    <span class="kas-cf-bars__value">{{ $compact($chart['income'][$i]) }}</span>
-                                    <span class="kas-cf-bars__bar kas-cf-bars__bar--in"
-                                          style="height: {{ max(2, (int) round($chart['income'][$i] / $chartMax * 160)) }}px" role="img"
-                                          aria-label="{{ __('cashflow.legend_in') }}: {{ Format::rupiah($chart['income'][$i]) }}"></span>
-                                </div>
-                                <div class="kas-cf-bars__col">
-                                    <span class="kas-cf-bars__value">{{ $compact($chart['expense'][$i]) }}</span>
-                                    <span class="kas-cf-bars__bar kas-cf-bars__bar--out"
-                                          style="height: {{ max(2, (int) round($chart['expense'][$i] / $chartMax * 160)) }}px" role="img"
-                                          aria-label="{{ __('cashflow.legend_out') }}: {{ Format::rupiah($chart['expense'][$i]) }}"></span>
-                                </div>
+                <div class="kas-cf-chart">
+                    <div class="kas-cf-chart__axis" aria-hidden="true">
+                        @for ($t = 0; $t <= $chartTicks; $t++)
+                            <span style="bottom: {{ number_format($t / $chartTicks * 100, 3, '.', '') }}%">{{ Format::rupiah($t * $chartStep) }}</span>
+                        @endfor
+                    </div>
+                    <div class="kas-cf-chart__plot">
+                        @for ($t = 0; $t <= $chartTicks; $t++)
+                            <i class="kas-cf-chart__grid" style="bottom: {{ number_format($t / $chartTicks * 100, 3, '.', '') }}%" aria-hidden="true"></i>
+                        @endfor
+                        @foreach ($chart['labels'] as $i => $label)
+                            <div class="kas-cf-chart__group" title="{{ DateLabel::range($label, $chart['ends'][$i]) }}">
+                                <span class="kas-cf-chart__bar kas-cf-chart__bar--in" style="height: {{ number_format($chart['income'][$i] / $chartAxisMax * 100, 3, '.', '') }}%"
+                                      role="img" aria-label="{{ __('cashflow.legend_in') }} {{ DateLabel::range($label, $chart['ends'][$i]) }}: {{ Format::rupiah($chart['income'][$i]) }}">
+                                    @if ($chart['income'][$i] > 0)<em>{{ Format::rupiah($chart['income'][$i]) }}</em>@endif
+                                </span>
+                                <span class="kas-cf-chart__bar kas-cf-chart__bar--out" style="height: {{ number_format($chart['expense'][$i] / $chartAxisMax * 100, 3, '.', '') }}%"
+                                      role="img" aria-label="{{ __('cashflow.legend_out') }} {{ DateLabel::range($label, $chart['ends'][$i]) }}: {{ Format::rupiah($chart['expense'][$i]) }}">
+                                    @if ($chart['expense'][$i] > 0)<em>{{ Format::rupiah($chart['expense'][$i]) }}</em>@endif
+                                </span>
                             </div>
-                            <span class="kas-cf-bars__label">{{ __('cashflow.week_n', ['n' => min(4, intdiv((int) substr($label, 8, 2) - 1, 7) + 1)]) }}</span>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    </div>
+                    <div class="kas-cf-chart__labels" aria-hidden="true">
+                        @foreach ($chart['labels'] as $i => $label)
+                            <span>{{ DateLabel::range($label, $chart['ends'][$i]) }}</span>
+                        @endforeach
+                    </div>
                 </div>
             </section>
         @endif
