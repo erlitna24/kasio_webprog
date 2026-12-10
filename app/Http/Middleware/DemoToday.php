@@ -17,7 +17,7 @@ class DemoToday
     {
         $demo = config('app.demo_today');
 
-        if (! $demo || ! app()->environment('local')) {
+        if (! $demo || ! app()->environment(['local', 'demo'])) {
             return $next($request);
         }
 
