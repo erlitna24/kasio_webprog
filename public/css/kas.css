@@ -2643,3 +2643,38 @@ a.kas-home-ring-card:focus-visible {
         gap: 12px;
     }
 }
+
+
+.kas-home-hero__dots { 
+    position: absolute; 
+    right: 6px; 
+    top: 10px; 
+    width: 260px; 
+    height: 117px; 
+    pointer-events: none; 
+}
+
+.kas-cf-hero__dots { 
+    position: absolute; 
+    right: 6px; 
+    top: 10px; 
+    width: 286px; 
+    height: 104px; 
+    pointer-events: none; 
+}
+
+.kas-inv-hero__dots { 
+    position: absolute; 
+    right: 6px; 
+    top: 10px; 
+    width: 286px; 
+    height: 104px; 
+    pointer-events: none; 
+}
+
+.kas-cf-cat__dot { 
+    flex: 0 0 8px; 
+    width: 8px; 
+    height: 8px; 
+    border-radius: 50%; 
+}

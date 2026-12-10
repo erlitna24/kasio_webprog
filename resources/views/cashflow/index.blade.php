@@ -102,11 +102,13 @@
     @if ($s === null)
         {{-- Seluruh periode sebelum tanggal mulai catat --}}
         <section class="kas-cf-hero kas-cf-hero--note">
+            <img src="{{ asset('images/deco-dots.svg') }}" alt="" class="kas-cf-hero__dots">
             <p class="kas-cf-hero__text">{{ __('cashflow.before_start', ['date' => Format::date($d['opening_date'])]) }}</p>
         </section>
     @else
         {{-- Komputer: ringkasan empat angka + surplus/defisit --}}
         <section class="kas-cf-hero" aria-label="{{ __('cashflow.title') }}">
+            <img src="{{ asset('images/deco-dots.svg') }}" alt="" class="kas-cf-hero__dots">
             <div class="kas-cf-hero__grid">
                 <div class="kas-cf-stat">
                     <span class="kas-cf-stat__label">{{ __('cashflow.opening') }}</span>
@@ -237,6 +239,7 @@
                         $tag = $href ? 'a' : 'div';
                     @endphp
                     <{{ $tag }} class="kas-cf-cat" @if ($href) href="{{ $href }}" aria-label="{{ __('cashflow.view_transactions', ['category' => $name]) }}" @endif>
+                        <span class="kas-cf-cat__dot" style="background: {{ $style['color'] }}" aria-hidden="true"></span>
                         <span class="kas-iconbox" style="background: {{ $style['track'] }}; color: {{ $style['color'] }}" aria-hidden="true">
                             <x-icon :name="$style['icon']" :size="20" />
                         </span>
