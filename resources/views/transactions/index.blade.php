@@ -80,7 +80,7 @@
                 @foreach (['out' => __('Uang keluar'), 'in' => __('Uang masuk')] as $groupType => $groupLabel)
                     <optgroup label="{{ $groupLabel }}">
                         @foreach ($categoryGroups[$groupType] ?? [] as $c)
-                            <option value="{{ $c['id'] }}" @selected($filterCategory && $filterCategory['id'] === $c['id'])>{{ __($c['name']) }}</option>
+                            <option value="{{ $c['id'] }}" @selected($filterCategory && $filterCategory['id'] === $c['id'])>{{ __('categories.'.$c['code']) }}</option>
                         @endforeach
                     </optgroup>
                 @endforeach
@@ -88,7 +88,7 @@
             <x-icon name="chev-d" :size="16" />
             @if ($filterCategory)
                 <a href="{{ route('transactions.index', ['month' => $filters['month']]) }}" class="kas-pill__clear"
-                   aria-label="{{ __('Hapus saringan :category', ['category' => __($filterCategory['name'])]) }}"><x-icon name="x" :size="14" /></a>
+                   aria-label="{{ __('Hapus saringan :category', ['category' => __('categories.'.$filterCategory['code'])]) }}"><x-icon name="x" :size="14" /></a>
             @endif
         </form>
 
@@ -97,7 +97,7 @@
     <section class="kas-tx-summary" aria-labelledby="tx-summary-title">
         <h2 class="kas-tx-summary__title" id="tx-summary-title">
             {{ $summary['is_filtered'] || $filterCategory ? __('Ringkasan hasil filter') : __('Ringkasan') }}
-            @if ($filterCategory) · {{ __(':count transaksi', ['count' => count($pageData['transactions'])]) }}@endif
+            @if ($filterCategory) · {{ trans_choice(':count transaksi', count($pageData['transactions'])) }}@endif
         </h2>
         <div class="kas-sum-cards">
             <div class="kas-sum-card">
@@ -145,7 +145,7 @@
                             <span class="kas-iconbox" style="background: {{ $catStyle['track'] }}; color: {{ $catStyle['color'] }}" aria-hidden="true"><x-icon :name="$catStyle['icon']" /></span>
                             <span class="kas-row__main">
                                 <span class="kas-row__head">
-                                    <span class="kas-row__title">{{ __($t['category']['name']) }}</span>
+                                    <span class="kas-row__title">{{ __('categories.'.$t['category']['code']) }}</span>
                                     <span class="kas-badge kas-badge--{{ $isIn ? 'in' : 'out' }}">{{ $isIn ? __('Masuk') : __('Keluar') }}</span>
                                     @if ($t['invoice'])<span class="kas-badge kas-badge--muted">{{ __('Dari tagihan') }}</span>@endif
                                 </span>

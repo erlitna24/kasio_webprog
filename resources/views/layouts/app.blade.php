@@ -54,5 +54,8 @@
 @include('layouts.flash')
 @include('layouts.scripts')
 @stack('scripts')
+<form id="kas-locale-form" method="POST" action="{{ route('locale.update') }}" class="d-none">
+    @csrf
+</form>
 </body>
 </html>

@@ -192,6 +192,6 @@ class TransactionTest extends TestCase
         $this->assertCount(2, $pageData['transactions']);
         $this->assertSame('out', $pageData['filters']['type']);
         $this->assertSame('450000.00', number_format((float) $pageData['summary']['total_expense'], 2, '.', ''));
-        $response->assertSee('Total Listrik &amp; air', false)->assertSee('Rp450.000')->assertDontSee('Rp999.000');
+        $response->assertSee('Ringkasan hasil filter')->assertSee('Rp450.000')->assertDontSee('Rp999.000');
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoicePaymentController;
 use App\Http\Controllers\TransactionController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,13 @@ Route::get('/', fn () => auth()->check()
     : redirect()->route('login'))->name('home');
 
 // Route masuk/daftar/keluar dari laravel/ui. Jangan ditulis ulang.
+// Ganti bahasa: boleh diakses tamu maupun pengguna yang sudah masuk.
+Route::post('/locale', function (Request $request) {
+    $data = $request->validate(['locale' => ['required', 'in:id,en']]);
+
+    return back()->withCookie(cookie()->forever('locale', $data['locale']));
+})->name('locale.update');
+
 Auth::routes(['reset' => false, 'confirm' => false, 'verify' => false]);
 
 Route::middleware('auth')->group(function () {

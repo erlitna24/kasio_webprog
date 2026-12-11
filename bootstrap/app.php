@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'business.ready' => \App\Http\Middleware\EnsureBusinessProfile::class,
         ]);
         $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\DemoToday::class,
         ]);
         $middleware->trustProxies(at: '*');

@@ -46,7 +46,7 @@
                 data-selected="{{ $val('category_id') }}" data-placeholder="{{ __('Pilih kategori') }}">
             <option value="">{{ __('Pilih kategori') }}</option>
             @foreach ($categories as $category)
-                <option value="{{ $category['id'] }}" data-type="{{ $category['type'] }}" data-code="{{ $category['code'] }}">{{ __($category['name']) }}</option>
+                <option value="{{ $category['id'] }}" data-type="{{ $category['type'] }}" data-code="{{ $category['code'] }}">{{ __('categories.'.$category['code']) }}</option>
             @endforeach
         </select>
     </x-field>

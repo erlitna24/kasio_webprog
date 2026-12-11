@@ -1,14 +1,15 @@
 @extends('layouts.app')
 
 @section('bare', true)
-@section('title', __('Masuk'))
+@section('title', __('auth.login'))
 
 @section('content')
 <div class="kas-auth">
     <form method="POST" action="{{ route('login') }}" class="kas-auth__card" novalidate>
         @csrf
         @include('layouts.auth-brand')
-        <h1 class="kas-auth__title">{{ __('Masuk') }}</h1>
+        @include('layouts.locale-switch')
+        <h1 class="kas-auth__title">{{ __('auth.login') }}</h1>
         <p class="kas-auth__lead">{{ __('Masuk untuk melihat catatan keuangan usahamu.') }}</p>
 
         {{-- Gagal masuk: satu pesan umum, tidak menyebut mana yang salah (Figma 00-Akun/Masuk-Error) --}}
@@ -29,10 +30,10 @@
             {{ __('Ingat saya') }}
         </label>
 
-        <button type="submit" class="kas-btn kas-btn--primary kas-btn--block" data-kas-busy="{{ __('Memproses…') }}">{{ __('Masuk') }}</button>
+        <button type="submit" class="kas-btn kas-btn--primary kas-btn--block" data-kas-busy="{{ __('Memproses…') }}">{{ __('auth.login') }}</button>
 
         <p class="text-center kas-muted mb-0" style="font-size:13px">
-            {{ __('Belum punya akun?') }} <a href="{{ route('register') }}" class="text-decoration-underline" style="color:var(--kas-text)">{{ __('Daftar') }}</a>
+            {{ __('Belum punya akun?') }} <a href="{{ route('register') }}" class="text-decoration-underline" style="color:var(--kas-text)">{{ __('auth.register') }}</a>
         </p>
     </form>
 </div>

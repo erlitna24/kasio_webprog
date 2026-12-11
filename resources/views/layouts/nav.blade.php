@@ -32,6 +32,8 @@
 
     <div class="flex-grow-1"></div>
 
+    <div class="mb-3">@include('layouts.locale-switch')</div>
+
     {{-- Komputer --}}
     <div class="d-none d-lg-block">
         <div class="kas-note">
@@ -46,7 +48,7 @@
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="kas-logout"><x-icon name="logout" :size="16" />{{ __('Keluar') }}</button>
+                <button type="submit" class="kas-logout"><x-icon name="logout" :size="16" />{{ __('auth.logout') }}</button>
             </form>
         </div>
     </div>
@@ -63,7 +65,7 @@
         <a href="{{ route('business.setup') }}" class="kas-menu-link"><x-icon name="store" />{{ __('Ubah data usaha') }}</a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="kas-menu-link kas-menu-link--danger"><x-icon name="logout" />{{ __('Keluar') }}</button>
+            <button type="submit" class="kas-menu-link kas-menu-link--danger"><x-icon name="logout" />{{ __('auth.logout') }}</button>
         </form>
     </div>
 </div>

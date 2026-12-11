@@ -1,14 +1,15 @@
 @extends('layouts.app')
 
 @section('bare', true)
-@section('title', __('Daftar'))
+@section('title', __('auth.register'))
 
 @section('content')
 <div class="kas-auth">
     <form method="POST" action="{{ route('register') }}" class="kas-auth__card" novalidate>
         @csrf
         @include('layouts.auth-brand')
-        <h1 class="kas-auth__title">{{ __('Daftar') }}</h1>
+        @include('layouts.locale-switch')
+        <h1 class="kas-auth__title">{{ __('auth.register') }}</h1>
         <p class="kas-auth__lead">{{ __('Buat akun untuk mulai mencatat kas usahamu.') }}</p>
 
         <x-field for="name" :label="__('Nama')" :error="$errors->first('name')" required>
@@ -27,10 +28,10 @@
             <input id="password-confirm" type="password" name="password_confirmation" class="kas-input" required autocomplete="new-password">
         </x-field>
 
-        <button type="submit" class="kas-btn kas-btn--primary kas-btn--block" data-kas-busy="{{ __('Memproses…') }}">{{ __('Daftar') }}</button>
+        <button type="submit" class="kas-btn kas-btn--primary kas-btn--block" data-kas-busy="{{ __('Memproses…') }}">{{ __('auth.register') }}</button>
 
         <p class="text-center kas-muted mb-0" style="font-size:13px">
-            {{ __('Sudah punya akun?') }} <a href="{{ route('login') }}" class="text-decoration-underline" style="color:var(--kas-text)">{{ __('Masuk') }}</a>
+            {{ __('Sudah punya akun?') }} <a href="{{ route('login') }}" class="text-decoration-underline" style="color:var(--kas-text)">{{ __('auth.login') }}</a>
         </p>
     </form>
 </div>

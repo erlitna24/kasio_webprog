@@ -31,7 +31,7 @@
                     </div>
                     <dl class="kas-dl">
                         <div class="kas-dl__row"><dt>{{ __('Tanggal') }}</dt><dd>{{ Format::date($selected['transaction_date'], 'l, j M Y') }}</dd></div>
-                        <div class="kas-dl__row"><dt>{{ __('Kategori') }}</dt><dd>{{ __($selected['category']['name']) }}</dd></div>
+                        <div class="kas-dl__row"><dt>{{ __('Kategori') }}</dt><dd>{{ __('categories.'.$selected['category']['code']) }}</dd></div>
                         <div class="kas-dl__row"><dt>{{ __('Keterangan') }}</dt><dd>{{ $selected['description'] ?: '-' }}</dd></div>
                     </dl>
                     <div class="kas-modal__foot">
@@ -56,7 +56,7 @@
                     </div>
                     <dl class="kas-dl">
                         <div class="kas-dl__row"><dt>{{ __('Tanggal') }}</dt><dd>{{ Format::date($selected['transaction_date']) }}</dd></div>
-                        <div class="kas-dl__row"><dt>{{ __('Kategori') }}</dt><dd>{{ __($selected['category']['name']) }}</dd></div>
+                        <div class="kas-dl__row"><dt>{{ __('Kategori') }}</dt><dd>{{ __('categories.'.$selected['category']['code']) }}</dd></div>
                         <div class="kas-dl__row"><dt>{{ __('Jumlah') }}</dt><dd class="kas-amount {{ $isIn ? 'kas-green' : 'kas-red' }}">{{ $isIn ? '+' : '−' }}{{ Format::rupiah($selected['amount']) }}</dd></div>
                     </dl>
                     <div class="kas-modal__foot justify-content-end">
