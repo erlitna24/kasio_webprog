@@ -3071,3 +3071,15 @@ a.kas-home-ring-card:focus-visible {
         font-size: 24px;
     }
 }
+
+/* Pilihan bahasa di pojok kanan bawah halaman tanpa sidebar */
+.kas-auth {
+    padding-bottom: 80px;
+}
+.kas-lang--float {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1030;
+    margin-right: 0;
+}

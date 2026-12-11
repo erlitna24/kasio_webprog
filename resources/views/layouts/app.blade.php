@@ -49,6 +49,7 @@
     <main>
         @yield('content')
     </main>
+    @include('layouts.locale-toggle')
 @endif
 
 @include('layouts.flash')

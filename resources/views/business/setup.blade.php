@@ -21,7 +21,6 @@
         @if ($isEdit) @method('PATCH') @endif
 
         @include('layouts.auth-brand')
-        @include('layouts.locale-switch')
         <h1 class="kas-auth__title">{{ $isEdit ? __('Ubah data usaha') : __('Siapkan usahamu') }}</h1>
         <p class="kas-auth__lead">
             {{ $isEdit ? __('Nama usaha dan saldo awal boleh diubah.') : __('Isi sekali di awal. Menu keuangan terbuka setelah ini.') }}

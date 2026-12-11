@@ -8,7 +8,6 @@
     <form method="POST" action="{{ route('register') }}" class="kas-auth__card" novalidate>
         @csrf
         @include('layouts.auth-brand')
-        @include('layouts.locale-switch')
         <h1 class="kas-auth__title">{{ __('auth.register') }}</h1>
         <p class="kas-auth__lead">{{ __('Buat akun untuk mulai mencatat kas usahamu.') }}</p>
 
