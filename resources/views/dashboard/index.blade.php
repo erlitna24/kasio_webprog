@@ -222,7 +222,7 @@
                             <x-icon :name="$style['icon']" :size="20" />
                         </div>
                         <span class="kas-home-ring-card__name">{{ __('categories.'.$row['code']) }}</span>
-                        <span class="kas-home-ring-card__value kas-amount" title="{{ Format::rupiah($row['total']) }}">{{ Format::rupiahShort($row['total']) }}</span>
+                        <span class="kas-home-ring-card__value kas-amount">{{ Format::rupiah($row['total']) }}</span>
                         <span class="kas-home-ring-card__meta">{{ $meta }}</span>
                     </a>
                 @endforeach

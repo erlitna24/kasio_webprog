@@ -43,15 +43,6 @@
     $compareRange = DateLabel::range($cmp['start'], $cmp['end']);
     $footnoteRange = preg_match('/\d{4}/', $compareRange) ? $compareRange : $compareRange.' '.Format::date($cmp['end'], 'Y');
 
-    // Angka ringkas di atas batang grafik: 1,9 jt / 450 rb
-    $compact = function (int $v): string {
-        if ($v >= 1000000) {
-            return rtrim(rtrim(number_format($v / 1000000, 2, ',', ''), '0'), ',').' jt';
-        }
-
-        return $v >= 1000 ? number_format($v / 1000, 0, ',', '.').' rb' : (string) $v;
-    };
-
     if ($s !== null) {
         $income = Money::int($s['total_income']);
         $expense = Money::int($s['total_expense']);
@@ -242,7 +233,7 @@
                             $key = $pct > 0 ? 'up' : ($pct < 0 ? 'down' : 'flat');
                             $change = __('cashflow.change.'.$key, ['percent' => (int) round(abs($pct))]);
                             if ($key !== 'flat' && $row['previous_total'] !== null) {
-                                $change = __('cashflow.change_from', ['change' => $change, 'amount' => Format::rupiahShort($row['previous_total'])]);
+                                $change = __('cashflow.change_from', ['change' => $change, 'amount' => Format::rupiah($row['previous_total'])]);
                             }
                         } else {
                             $change = __('cashflow.change.'.$status);
@@ -279,15 +270,30 @@
             @endif
         </p>
 
-        {{-- Grafik per minggu (hanya periode bulan) --}}
+        {{-- Grafik arus kas: per hari / per minggu / per bulan mengikuti periode --}}
         @if ($chart && count($chart['labels']) > 0 && (array_sum($chart['income']) + array_sum($chart['expense'])) > 0)
+            @php
+                $chartCount = count($chart['labels']);
+                $chartDense = $chartCount > 7;
+                $chartLabel = function (int $i) use ($chart) {
+                    $start = $chart['labels'][$i];
+                    $end = $chart['ends'][$i];
+                    if ($chart['mode'] === 'monthly') {
+                        $c = \Illuminate\Support\Carbon::parse($start)->locale(app()->getLocale());
+                        $full = $start === $c->copy()->startOfMonth()->toDateString() && $end === $c->copy()->endOfMonth()->toDateString();
+                        return $full ? $c->translatedFormat('M Y') : DateLabel::range($start, $end);
+                    }
+                    return DateLabel::range($start, $end);
+                };
+            @endphp
             <section class="kas-card kas-cf-weekly" aria-labelledby="cf-weekly-title">
                 <div class="kas-cf-weekly__head">
-                    <h2 class="kas-cf-card-title" id="cf-weekly-title">{{ __('cashflow.weekly_title') }}</h2>
+                    <h2 class="kas-cf-card-title" id="cf-weekly-title">{{ __('cashflow.chart_title_'.$chart['mode']) }}</h2>
                     <span class="kas-cf-legend"><i class="kas-cf-legend__in" aria-hidden="true"></i>{{ __('cashflow.legend_in') }}</span>
                     <span class="kas-cf-legend"><i class="kas-cf-legend__out" aria-hidden="true"></i>{{ __('cashflow.legend_out') }}</span>
                 </div>
-                <div class="kas-cf-chart">
+                <div class="kas-cf-chart-scroll">
+                <div class="kas-cf-chart{{ $chartDense ? ' kas-cf-chart--dense' : '' }}" style="--kas-chart-n: {{ $chartCount }}">
                     <div class="kas-cf-chart__axis" aria-hidden="true">
                         @for ($t = 0; $t <= $chartTicks; $t++)
                             <span style="bottom: {{ number_format($t / $chartTicks * 100, 3, '.', '') }}%">{{ Format::rupiah($t * $chartStep) }}</span>
@@ -298,13 +304,13 @@
                             <i class="kas-cf-chart__grid" style="bottom: {{ number_format($t / $chartTicks * 100, 3, '.', '') }}%" aria-hidden="true"></i>
                         @endfor
                         @foreach ($chart['labels'] as $i => $label)
-                            <div class="kas-cf-chart__group" title="{{ DateLabel::range($label, $chart['ends'][$i]) }}">
+                            <div class="kas-cf-chart__group" title="{{ $chartLabel($i) }}">
                                 <span class="kas-cf-chart__bar kas-cf-chart__bar--in" style="height: {{ number_format($chart['income'][$i] / $chartAxisMax * 100, 3, '.', '') }}%"
-                                      role="img" aria-label="{{ __('cashflow.legend_in') }} {{ DateLabel::range($label, $chart['ends'][$i]) }}: {{ Format::rupiah($chart['income'][$i]) }}">
+                                      role="img" aria-label="{{ __('cashflow.legend_in') }} {{ $chartLabel($i) }}: {{ Format::rupiah($chart['income'][$i]) }}">
                                     @if ($chart['income'][$i] > 0)<em>{{ Format::rupiah($chart['income'][$i]) }}</em>@endif
                                 </span>
                                 <span class="kas-cf-chart__bar kas-cf-chart__bar--out" style="height: {{ number_format($chart['expense'][$i] / $chartAxisMax * 100, 3, '.', '') }}%"
-                                      role="img" aria-label="{{ __('cashflow.legend_out') }} {{ DateLabel::range($label, $chart['ends'][$i]) }}: {{ Format::rupiah($chart['expense'][$i]) }}">
+                                      role="img" aria-label="{{ __('cashflow.legend_out') }} {{ $chartLabel($i) }}: {{ Format::rupiah($chart['expense'][$i]) }}">
                                     @if ($chart['expense'][$i] > 0)<em>{{ Format::rupiah($chart['expense'][$i]) }}</em>@endif
                                 </span>
                             </div>
@@ -312,9 +318,10 @@
                     </div>
                     <div class="kas-cf-chart__labels" aria-hidden="true">
                         @foreach ($chart['labels'] as $i => $label)
-                            <span>{{ DateLabel::range($label, $chart['ends'][$i]) }}</span>
+                            <span>{{ $chartLabel($i) }}</span>
                         @endforeach
                     </div>
+                </div>
                 </div>
             </section>
         @endif

@@ -3083,3 +3083,24 @@ a.kas-home-ring-card:focus-visible {
     z-index: 1030;
     margin-right: 0;
 }
+
+/* Grafik arus kas: per hari / minggu / bulan */
+.kas-cf-chart-scroll {
+    overflow-x: auto;
+}
+.kas-cf-chart {
+    min-width: calc(108px + var(--kas-chart-n, 4) * 44px);
+}
+.kas-cf-chart__bar {
+    max-width: 56px;
+}
+.kas-cf-chart--dense .kas-cf-chart__bar em {
+    display: none;
+}
+.kas-cf-chart--dense .kas-cf-chart__group {
+    gap: 4px;
+    padding: 0 4px;
+}
+.kas-cf-chart--dense .kas-cf-chart__labels span {
+    font-size: 11px;
+}

@@ -75,6 +75,9 @@ return [
 
     // Grafik per minggu
     'weekly_title' => 'Per minggu',
+    'chart_title_daily' => 'Per hari',
+    'chart_title_weekly' => 'Per minggu',
+    'chart_title_monthly' => 'Per bulan',
     'week_n' => 'Minggu :n',
     'legend_in' => 'Masuk',
     'legend_out' => 'Keluar',

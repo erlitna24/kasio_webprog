@@ -96,7 +96,7 @@ class CashflowController extends Controller
             'partial' => $summary['partial'],
             'opening_date' => $openDate->toDateString(),
             'category_breakdown' => $cashflow->categoryBreakdown($user, $period, $comparison),
-            'chart' => $cashflow->weeklyChart($user, $period),
+            'chart' => $cashflow->periodChart($user, $period),
             'financial_data_updated_at' => $profile->financial_data_updated_at
                 ? Carbon::parse($profile->financial_data_updated_at)->toDateTimeString()
                 : null,

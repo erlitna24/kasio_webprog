@@ -45,35 +45,6 @@ class Format
         return (($negative && $int !== '0') ? '-' : '') . 'Rp' . $grouped;
     }
 
-    /**
-     * Rupiah ringkas untuk kartu kecil: 2500000 -> "Rp2,5 jt", 1000000 -> "Rp1 jt", 450000 -> "Rp450 rb".
-     * Di bawah 1.000 tetap ditulis penuh.
-     */
-    public static function rupiahShort(string|int|float|null $value): string
-    {
-        if ($value === null || $value === '') {
-            return '-';
-        }
-
-        $int = (int) explode('.', is_float($value) ? sprintf('%.2f', $value) : (string) $value)[0];
-        $sign = $int < 0 ? '-' : '';
-        $abs = abs($int);
-        $en = app()->getLocale() === 'en';
-
-        if ($abs >= 1000000) {
-            $num = round($abs / 1000000, 1);
-            $text = number_format($num, fmod($num, 1.0) === 0.0 ? 0 : 1, $en ? '.' : ',', $en ? ',' : '.');
-
-            return $sign . 'Rp' . $text . ($en ? 'M' : ' jt');
-        }
-
-        if ($abs >= 1000) {
-            return $sign . 'Rp' . (int) round($abs / 1000) . ($en ? 'K' : ' rb');
-        }
-
-        return self::rupiah($int);
-    }
-
     /** "2026-11-29" -> "29 Nov 2026" (mengikuti bahasa aktif). */
     public static function date(CarbonInterface|string|null $value, string $format = 'j M Y'): string
     {

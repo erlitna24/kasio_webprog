@@ -74,6 +74,9 @@ return [
 
     // Weekly chart
     'weekly_title' => 'Weekly',
+    'chart_title_daily' => 'Daily',
+    'chart_title_weekly' => 'Weekly',
+    'chart_title_monthly' => 'Monthly',
     'week_n' => 'Week :n',
     'legend_in' => 'In',
     'legend_out' => 'Out',

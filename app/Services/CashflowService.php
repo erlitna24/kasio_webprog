@@ -216,19 +216,59 @@ class CashflowService
     }
 
     /**
-     * Grafik per minggu (KAS-05): tanggal 1–7, 8–14, 15–21, 22–akhir bulan.
-     * Hanya untuk periode bulan. Mengembalikan null bila tidak berlaku.
+     * Grafik arus kas (KAS-05), satuan mengikuti periode:
+     * - Bulan ini: per minggu, tanggal 1–7, 8–14, 15–21, 22–akhir bulan.
+     * - Minggu ini: per hari.
+     * - Pilih tanggal: ≤ 14 hari per hari; 15–92 hari per 7 hari mulai tanggal awal; lebih panjang per bulan.
+     * Dihitung mulai 'effective_start'. Mengembalikan null bila seluruh periode sebelum mulai catat.
+     *
+     * @return array{mode: 'daily'|'weekly'|'monthly', labels: list<string>, ends: list<string>, income: list<int>, expense: list<int>}|null
      */
-    public function weeklyChart(User $user, array $period): ?array
+    public function periodChart(User $user, array $period): ?array
     {
-        if (($period['type'] ?? null) !== 'month' || empty($period['effective_start'])) {
+        if (empty($period['effective_start'])) {
             return null;
         }
 
         $from = $period['effective_start'];
         $to = $period['end'];
+        $type = $period['type'] ?? 'month';
+        $buckets = [];
 
-        $sums = [];
+        if ($type === 'month') {
+            $mode = 'weekly';
+            $monthStart = Carbon::parse($period['start'])->startOfMonth();
+            foreach ([[1, 7], [8, 14], [15, 21], [22, $monthStart->daysInMonth]] as [$startDay, $endDay]) {
+                $bucketStart = $monthStart->copy()->day($startDay)->toDateString();
+                $bucketEnd = min($monthStart->copy()->day($endDay)->toDateString(), $to);
+                if ($bucketStart <= $to && $bucketEnd >= $from) {
+                    $buckets[] = [$bucketStart, $bucketEnd];
+                }
+            }
+        } else {
+            $start = Carbon::parse($from);
+            $end = Carbon::parse($to);
+            $days = (int) $start->diffInDays($end) + 1;
+
+            if ($type === 'week' || $days <= 14) {
+                $mode = 'daily';
+                for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
+                    $buckets[] = [$d->toDateString(), $d->toDateString()];
+                }
+            } elseif ($days <= 92) {
+                $mode = 'weekly';
+                for ($d = $start->copy(); $d->lte($end); $d->addDays(7)) {
+                    $buckets[] = [$d->toDateString(), min($d->copy()->addDays(6)->toDateString(), $to)];
+                }
+            } else {
+                $mode = 'monthly';
+                for ($d = $start->copy(); $d->lte($end); $d = $d->copy()->addMonthNoOverflow()->startOfMonth()) {
+                    $buckets[] = [$d->toDateString(), min($d->copy()->endOfMonth()->toDateString(), $to)];
+                }
+            }
+        }
+
+        $daily = [];
         $rows = Transaction::query()
             ->where('user_id', $user->id)
             ->whereBetween('transaction_date', [$from, $to])
@@ -237,28 +277,27 @@ class CashflowService
             ->get();
 
         foreach ($rows as $row) {
-            $bucket = min(intdiv(Carbon::parse($row->transaction_date)->day - 1, 7), 3);
-            $sums[$bucket][$row->type] = ($sums[$bucket][$row->type] ?? 0) + Money::int($row->total);
+            $date = $this->ymd($row->transaction_date);
+            $daily[$date][$row->type] = ($daily[$date][$row->type] ?? 0) + Money::int($row->total);
         }
 
-        $monthStart = Carbon::parse($period['start'])->startOfMonth();
         $labels = $ends = $income = $expense = [];
 
-        foreach ([[1, 7], [8, 14], [15, 21], [22, $monthStart->daysInMonth]] as $i => [$startDay, $endDay]) {
-            $bucketStart = $monthStart->copy()->day($startDay)->toDateString();
-            $bucketEnd = min($monthStart->copy()->day($endDay)->toDateString(), $to);
-
-            if ($bucketStart > $to || $bucketEnd < $from) {
-                continue;
+        foreach ($buckets as [$bucketStart, $bucketEnd]) {
+            $in = $out = 0;
+            foreach ($daily as $date => $sums) {
+                if ($date >= $bucketStart && $date <= $bucketEnd) {
+                    $in += $sums['in'] ?? 0;
+                    $out += $sums['out'] ?? 0;
+                }
             }
-
             $labels[] = $bucketStart;
             $ends[] = $bucketEnd;
-            $income[] = $sums[$i]['in'] ?? 0;
-            $expense[] = $sums[$i]['out'] ?? 0;
+            $income[] = $in;
+            $expense[] = $out;
         }
 
-        return ['labels' => $labels, 'ends' => $ends, 'income' => $income, 'expense' => $expense];
+        return ['mode' => $mode, 'labels' => $labels, 'ends' => $ends, 'income' => $income, 'expense' => $expense];
     }
 
     // ------------------------------------------------------------------
