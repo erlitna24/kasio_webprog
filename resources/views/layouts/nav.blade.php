@@ -32,24 +32,45 @@
 
     <div class="flex-grow-1"></div>
 
-    <div class="mb-3">@include('layouts.locale-switch')</div>
+    <div class="mb-3 d-lg-none">@include('layouts.locale-switch')</div>
 
     {{-- Komputer --}}
     <div class="d-none d-lg-block">
-        <div class="kas-note">
-            <x-icon name="shield" :size="18" style="color:var(--kas-text)" />
-            <span>{{ __('Datamu hanya bisa dilihat olehmu') }}</span>
-        </div>
-        <div class="kas-user">
-            <span class="kas-avatar">{{ $initials }}</span>
-            <div class="flex-grow-1 min-w-0">
-                <div class="kas-user__name text-truncate">{{ $authUser->name }}</div>
-                <a href="{{ route('business.setup') }}" class="kas-user__link">{{ __('Ubah usaha') }}</a>
+        <div class="kas-account">
+            <div class="kas-account__head">
+                <span class="kas-avatar">{{ $initials }}</span>
+                <div class="min-w-0">
+                    <div class="kas-user__name text-truncate">{{ $authUser->name }}</div>
+                    <div class="kas-account__biz text-truncate">{{ $profile->business_name }}</div>
+                </div>
+            </div>
+            <a href="{{ route('business.setup') }}" class="kas-account__row">
+                <x-icon name="edit" :size="20" />
+                <span>{{ __('Ubah usaha') }}</span>
+            </a>
+            <div class="kas-account__row">
+                <x-icon name="globe" :size="20" />
+                <span class="flex-grow-1">{{ __('Bahasa') }}</span>
+                {{-- Tombol mengirim form #kas-locale-form di layouts/app --}}
+                <div class="kas-lang" role="group" aria-label="{{ __('Bahasa') }}">
+                    @foreach (['id', 'en'] as $code)
+                        <button type="submit" form="kas-locale-form" name="locale" value="{{ $code }}" lang="{{ $code }}"
+                                class="kas-lang__item @if (app()->getLocale() === $code) is-active @endif"
+                                aria-pressed="{{ app()->getLocale() === $code ? 'true' : 'false' }}">{{ strtoupper($code) }}</button>
+                    @endforeach
+                </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="kas-logout"><x-icon name="logout" :size="16" />{{ __('auth.logout') }}</button>
+                <button type="submit" class="kas-account__row kas-account__row--danger">
+                    <x-icon name="logout" :size="20" />
+                    <span>{{ __('auth.logout') }}</span>
+                </button>
             </form>
+        </div>
+        <div class="kas-account__privacy">
+            <x-icon name="shield" :size="14" />
+            <span>{{ __('Datamu hanya bisa dilihat olehmu') }}</span>
         </div>
     </div>
 

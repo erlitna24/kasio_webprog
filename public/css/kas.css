@@ -410,15 +410,74 @@ select.kas-input {
     filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.05))
         drop-shadow(0 1px 1px rgba(0, 0, 0, 0.04));
 }
-.kas-note {
+/* Akun di bawah sidebar: menyatu dengan sidebar, hanya dipisah satu garis */
+.kas-account {
+    margin: 0 -24px;
+    padding: 16px 24px 0;
+    border-top: 1px solid var(--kas-sidebar-line);
+}
+.kas-account__head {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #fff;
-    border-radius: 10px;
-    box-shadow: var(--kas-shadow);
-    padding: 12px;
+    padding: 0 12px 8px;
+}
+.kas-account__biz {
     font-size: 12px;
+    color: var(--kas-muted);
+}
+.kas-account__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--kas-nav);
+    font-size: 14px;
+    text-align: left;
+    text-decoration: none;
+}
+a.kas-account__row:hover,
+button.kas-account__row:hover {
+    background: var(--kas-soft);
+    color: var(--kas-text);
+}
+.kas-account__row--danger,
+button.kas-account__row--danger:hover {
+    color: var(--kas-red);
+}
+.kas-lang {
+    display: flex;
+    margin-right: -6px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--kas-soft);
+}
+.kas-lang__item {
+    min-height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--kas-nav);
+    font-size: 13px;
+}
+.kas-lang__item.is-active {
+    background: #fff;
+    color: var(--kas-text);
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.kas-account__privacy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0 0 12px;
+    font-size: 11px;
     color: var(--kas-muted);
 }
 .kas-avatar {
@@ -438,38 +497,8 @@ select.kas-input {
     background: var(--kas-soft);
     box-shadow: none;
 }
-.kas-user {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-top: 16px;
-}
 .kas-user__name {
     font-size: 14px;
-    color: var(--kas-text);
-}
-.kas-user__link {
-    font-size: 12px;
-    color: var(--kas-muted);
-    text-decoration: none;
-}
-.kas-user__link:hover {
-    color: var(--kas-text);
-    text-decoration: underline;
-}
-.kas-logout {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 0;
-    background: transparent;
-    color: var(--kas-muted);
-    font-size: 13px;
-}
-.kas-logout:hover {
-    background: var(--kas-soft);
     color: var(--kas-text);
 }
 .kas-menu-link {
@@ -1803,16 +1832,6 @@ a.kas-cf-cat:focus-visible {
 
 /* Komputer kecil: empat angka jadi 2 × 2, donat di atas daftar kategori */
 @media (min-width: 992px) and (max-width: 1279.98px) {
-    .kas-cf-hero__grid {
-        flex-wrap: wrap;
-        row-gap: 16px;
-    }
-    .kas-cf-hero__divider {
-        display: none;
-    }
-    .kas-cf-stat {
-        flex: 1 1 40%;
-    }
     .kas-cf-row {
         flex-direction: column;
         align-items: stretch;
@@ -3013,5 +3032,42 @@ a.kas-home-ring-card:focus-visible {
     }
     .kas-inv-how {
         flex: 5 1 0;
+    }
+}
+
+/* Card ringkasan: ukuran angka mengikuti lebar card */
+@media (min-width: 992px) {
+    .kas-cf-hero {
+        container-type: inline-size;
+    }
+    .kas-cf-stat__value {
+        font-size: clamp(17px, 3cqi, 28px);
+    }
+    /* Kolom sama lebar, tapi angka panjang tidak pernah terpotong ke baris baru */
+    .kas-cf-stat {
+        min-width: max-content;
+    }
+    .kas-cf-hero__grid {
+        flex-wrap: wrap;
+    }
+}
+@container (max-width: 840px) {
+    .kas-cf-hero__grid {
+        gap: 16px;
+    }
+}
+@container (max-width: 600px) {
+    .kas-cf-hero__grid {
+        flex-wrap: wrap;
+        row-gap: 16px;
+    }
+    .kas-cf-hero__divider {
+        display: none;
+    }
+    .kas-cf-stat {
+        flex: 1 1 40%;
+    }
+    .kas-cf-stat__value {
+        font-size: 24px;
     }
 }
