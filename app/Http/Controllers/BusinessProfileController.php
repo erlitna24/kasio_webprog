@@ -88,7 +88,7 @@ class BusinessProfileController extends Controller
         });
 
         return redirect()
-            ->route('business.setup')
+            ->route('dashboard.index')
             ->with('success', __('Perubahan tersimpan.'));
     }
 }

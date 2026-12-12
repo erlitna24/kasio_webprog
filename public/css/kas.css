@@ -3104,3 +3104,18 @@ a.kas-home-ring-card:focus-visible {
 .kas-cf-chart--dense .kas-cf-chart__labels span {
     font-size: 11px;
 }
+
+@media (max-width: 575.98px) {
+    .kas-home-flowbox {
+        padding: 10px 12px;
+    }
+    .kas-home-flowbox__value {
+        font-size: 15px;
+    }
+    .kas-tx-summary .kas-sum-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+    .kas-tx-summary .kas-sum-card:last-child {
+        grid-column: 1 / -1;
+    }
+}
